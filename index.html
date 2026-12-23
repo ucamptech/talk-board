@@ -141,9 +141,28 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
  #main{padding-left:0!important;padding-right:0!important}
 }
 @media (prefers-reduced-motion:reduce){#speak.on{animation:none;outline:4px solid var(--ink)}.sug{transition:none}}
+#err{display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#b00020;color:#fff;font:15px/1.35 system-ui,-apple-system,sans-serif;padding:10px 14px;border:0;border-radius:0;text-align:left;width:100%;word-wrap:break-word}
+#boot{position:fixed;left:0;right:0;top:40%;z-index:40;text-align:center;font:18px/1.4 system-ui,-apple-system,sans-serif;color:#55595f;padding:0 20px}
 </style>
+<script>
+(function(){
+  var seen=[];
+  function show(m){
+    try{
+      if(seen.indexOf(m)>-1)return;seen.push(m);
+      var b=document.getElementById('err');
+      if(!b){b=document.createElement('button');b.id='err';b.type='button';b.onclick=function(){b.style.display='none'};(document.body||document.documentElement).appendChild(b)}
+      b.style.display='block';
+      b.textContent='Something went wrong on this iPad (version 2026-12-23c): '+seen.join(' | ')+'. Tap to hide.';
+    }catch(e){}
+  }
+  window.__tbErr=show;
+  window.addEventListener('error',function(e){show((e&&e.message?e.message:'error')+(e&&e.lineno?' (line '+e.lineno+')':''))});
+})();
+</script>
 </head>
 <body>
+<div id="boot">Loading the board…<br><small>If this message stays, the board could not start on this iPad (version 2026-12-23c).</small></div>
 <nav id="rail" aria-label="Board controls">
   <div class="grp" id="tabs">
     <button class="tab" data-a="tab" data-v="words" aria-pressed="true"><span class="emo" aria-hidden="true">🖼️</span>Words</button>
@@ -235,6 +254,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <textarea id="s-about" placeholder="For example: speaks Tagalog at home, likes coffee in the morning, names of family members, favorite TV show"></textarea>
       <span>Claude makes the suggestions from the letters he taps, your question, his recent messages and these notes. Settings and recent messages stay in this browser.</span></label>
     <p id="claudestate"></p>
+    <p>Version 2026-12-23c</p>
     <div class="row"><button class="small" data-a="clearrecent">Forget recent messages and what it learned</button></div>
   </div>
 </dialog>
@@ -356,7 +376,7 @@ function emojiOK(e){
   }catch(_e){ok=true}
   emoCache[e]=ok;return ok;
 }
-function pic(w){const list=[w.p].concat(ALT[w.id]||[]);for(const e of list)if(emojiOK(e))return e;return ''}
+function pic(w){const list=[w.p].concat(ALT[w.id]||[]);for(const e of list)if(emojiOK(e))return e;return emojiOK('😀')?'':w.p}
 function renderWords(){
   $('words').innerHTML=WORDS.filter(w=>!w.at||w.at===S.place).map(w=>{const e=pic(w);return `<button class="tile c-${w.c}${S.labels==='both'?'':' only'}${e?'':' nopic'}" data-a="${w.go?'tab':'word'}" data-v="${w.go||w.id}">${e?`<span class="emo" aria-hidden="true">${e}</span>`:''}${lab(w)}</button>`}).join('');
 }
@@ -400,13 +420,12 @@ function renderSugs(){
   el.innerHTML=h;el.classList.remove('fade');
 }
 function note(t){$('sugnote').textContent=t||''}
+function safe(name,fn){try{fn()}catch(e){try{window.__tbErr&&window.__tbErr(name+': '+(e&&e.message?e.message:e))}catch(_e){}}}
 function applySettings(){
-  const r=document.documentElement.style;
-  r.setProperty('--s',S.size);r.setProperty('--rpad',S.rpad+'%');
-  document.body.classList.toggle('mirror',S.hand==='right');
-  for(const k of Object.keys(DEF)){const e=$('s-'+k);if(e&&e.value!==S[k])e.value=S[k]}
-  $('placebtn').textContent=S.place==='home'?'At home':'Hospital';
-  renderWords();renderKeys();renderPain();voiceInfo();
+  safe('sizes',()=>{const r=document.documentElement.style;r.setProperty('--s',S.size);r.setProperty('--rpad',S.rpad+'%');document.body.classList.toggle('mirror',S.hand==='right')});
+  safe('settings',()=>{for(const k of Object.keys(DEF)){const e=$('s-'+k);if(e&&e.value!==S[k])e.value=S[k]}});
+  safe('place',()=>{$('placebtn').textContent=S.place==='home'?'At home':'Hospital'});
+  safe('pictures',renderWords);safe('letters',renderKeys);safe('pain',renderPain);safe('voice',voiceInfo);
 }
 
 /* ---------- message ---------- */
@@ -688,14 +707,15 @@ function oldSafariFixes(){
     const gapOK=f.scrollHeight===1;f.parentNode.removeChild(f);if(!gapOK)document.documentElement.classList.add('nogap')}catch(_e){}
 }
 function start(d){
-  oldSafariFixes();
+  safe('checks',oldSafariFixes);
   d=d||{};
   if(typeof d.base==='string')base=d.base;
   if(typeof d.frag==='string')frag=d.frag;
   if(['words','letters','pain','recent'].includes(d.mode))mode=d.mode;
   if(typeof d.question==='string'){question=d.question;$('q').value=d.question}
   spoken=!!d.spoken;
-  applySettings();renderTabs();renderMsg();renderRecent();refreshLocal();
+  applySettings();safe('tabs',renderTabs);safe('message',renderMsg);safe('recent',renderRecent);safe('suggestions',refreshLocal);
+  safe('boot',()=>{const b=$('boot');if(b&&b.parentNode)b.parentNode.removeChild(b)});
   try{if(window.claude&&window.claude.hot)window.claude.hot.snapshot(snapshot)}catch(_e){}
 }
 try{if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}}catch(_e){}
@@ -703,7 +723,8 @@ addEventListener('offline',()=>note('No internet right now. Pictures, pain scale
 addEventListener('online',()=>note(''));
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_e){}}
 const H=window.claude&&window.claude.hot;
-if(H&&H.ready)H.ready(start);else start((H&&H.data)||{});
+const go=d=>{try{start(d)}catch(e){safe('start',()=>{throw e});safe('pictures',renderWords)}};
+if(H&&H.ready)H.ready(go);else go((H&&H.data)||{});
 
 if(window.claude&&window.claude.use){
   claude.use('sample').then(s=>{sample=s;sampleChecked=true;showClaudeState();renderSugs();schedulePredict()}).catch(()=>{sampleChecked=true;showClaudeState()});
