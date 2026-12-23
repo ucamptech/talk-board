@@ -120,6 +120,18 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 #set p{margin:0;color:var(--mute);font-size:15px}
 #done{background:var(--accent);color:#fff;border-color:var(--accent);min-height:52px;padding:0 24px;font-size:18px;font-weight:700}
 
+@supports not (display:grid){
+ body{display:flex;flex-direction:row}
+ body.mirror{flex-direction:row-reverse}
+ #rail{width:var(--railw);flex:none}
+ #main{flex:1;display:flex;flex-direction:column}
+ #content{flex:1}
+ #words,#keys,#painkeys{display:flex;flex-wrap:wrap}
+ .tile{width:calc(128px*var(--s));margin:5px}
+ .key{width:calc(84px*var(--s));margin:4px}
+ .pk{width:calc(112px*var(--s));margin:5px}
+ #set,#set label{display:block}
+}
 @media (max-width:699px){
  body,body.mirror{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"main" "rail"}
  #rail{border:0;border-top:1px solid var(--line);padding:8px;gap:8px}
@@ -140,12 +152,34 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
  .key.wide{grid-column:span 2}
  #main{padding-left:0!important;padding-right:0!important}
 }
+@supports not (display:grid){@media (max-width:699px){
+ body,body.mirror{flex-direction:column}
+ #rail{width:auto;order:2}
+ .tile{width:calc(104px*var(--s))}
+ .key{width:calc(66px*var(--s))}
+}}
 @media (prefers-reduced-motion:reduce){#speak.on{animation:none;outline:4px solid var(--ink)}.sug{transition:none}}
 #err{display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#b00020;color:#fff;font:15px/1.35 system-ui,-apple-system,sans-serif;padding:10px 14px;border:0;border-radius:0;text-align:left;width:100%;word-wrap:break-word}
 #boot{position:fixed;left:0;right:0;top:40%;z-index:40;text-align:center;font:18px/1.4 system-ui,-apple-system,sans-serif;color:#55595f;padding:0 20px}
 </style>
 <script>
 (function(){
+  // Small stand-ins for features that older Safari lacks
+  var O=Object,A=Array.prototype,S=String.prototype;
+  if(!O.values)O.values=function(o){var r=[];for(var k in o)if(O.prototype.hasOwnProperty.call(o,k))r.push(o[k]);return r};
+  if(!O.assign)O.assign=function(t){for(var i=1;i<arguments.length;i++){var s=arguments[i];if(s)for(var k in s)if(O.prototype.hasOwnProperty.call(s,k))t[k]=s[k]}return t};
+  if(!A.includes)A.includes=function(v){return this.indexOf(v)>-1};
+  if(!A.find)A.find=function(f,t){for(var i=0;i<this.length;i++)if(f.call(t,this[i],i,this))return this[i]};
+  if(!S.includes)S.includes=function(v){return this.indexOf(v)>-1};
+  if(!S.startsWith)S.startsWith=function(v){return this.slice(0,v.length)===v};
+  if(!Math.hypot)Math.hypot=function(a,b){return Math.sqrt(a*a+b*b)};
+  if(!String.fromCodePoint)String.fromCodePoint=function(c){c-=0x10000;return c<0?String.fromCharCode(c+0x10000):String.fromCharCode(0xD800+(c>>10),0xDC00+(c&1023))};
+  var E=window.Element&&Element.prototype;
+  if(E&&!E.matches)E.matches=E.webkitMatchesSelector||E.msMatchesSelector;
+  if(E&&!E.closest)E.closest=function(sel){var n=this;while(n&&n.nodeType===1){if(n.matches(sel))return n;n=n.parentNode}return null};
+  if(window.NodeList&&!NodeList.prototype.forEach)NodeList.prototype.forEach=A.forEach;
+  if(!window.performance)window.performance={};
+  if(!window.performance.now)window.performance.now=function(){return Date.now()};
   var seen=[];
   function show(m){
     try{
@@ -153,7 +187,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       var b=document.getElementById('err');
       if(!b){b=document.createElement('button');b.id='err';b.type='button';b.onclick=function(){b.style.display='none'};(document.body||document.documentElement).appendChild(b)}
       b.style.display='block';
-      b.textContent='Something went wrong on this iPad (version 2026-12-23c): '+seen.join(' | ')+'. Tap to hide.';
+      b.textContent='Something went wrong on this iPad (version 2026-12-23d): '+seen.join(' | ')+'. Tap to hide.';
     }catch(e){}
   }
   window.__tbErr=show;
@@ -162,7 +196,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </script>
 </head>
 <body>
-<div id="boot">Loading the board…<br><small>If this message stays, the board could not start on this iPad (version 2026-12-23c).</small></div>
+<div id="boot">Loading the board…<br><small>If this message stays, the board could not start on this iPad (version 2026-12-23d).</small></div>
 <nav id="rail" aria-label="Board controls">
   <div class="grp" id="tabs">
     <button class="tab" data-a="tab" data-v="words" aria-pressed="true"><span class="emo" aria-hidden="true">🖼️</span>Words</button>
@@ -254,488 +288,1492 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <textarea id="s-about" placeholder="For example: speaks Tagalog at home, likes coffee in the morning, names of family members, favorite TV show"></textarea>
       <span>Claude makes the suggestions from the letters he taps, your question, his recent messages and these notes. Settings and recent messages stay in this browser.</span></label>
     <p id="claudestate"></p>
-    <p>Version 2026-12-23c</p>
+    <p>Version 2026-12-23d</p>
     <div class="row"><button class="small" data-a="clearrecent">Forget recent messages and what it learned</button></div>
   </div>
 </dialog>
 
 <script>
+function _slicedToArray(r, e) { return _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r; if (null != t) { var e, n, i, a, o = [], u = !0, f = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; u = !1; } else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0); } catch (r) { f = !0, n = r; } finally { try { if (!u && null != (a = t.return) && (a = a.call(t), Object(a) !== a)) return; } finally { if (f) throw n; } } return o; } }
+function _createForOfIteratorHelperLoose(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (t) return (t = t.call(r)).next.bind(t); if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var o = 0; return function () { return o >= r.length ? { done: !0 } : { done: !1, value: r[o++] }; }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _toConsumableArray(r) { var a = _iterableToArray(r); return a === r ? _arrayLikeToArray(r) : a || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 {
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store={get(k,d){try{const v=localStorage.getItem('talkboard.'+k);return v==null?d:JSON.parse(v)}catch(_e){return d}},set(k,v){try{localStorage.setItem('talkboard.'+k,JSON.stringify(v))}catch(_e){}}};
-
-const WORDS=[
- {id:'yes',c:'yes',p:'👍',en:'Yes',fil:'Oo'},
- {id:'no',c:'no',p:'👎',en:'No',fil:'Hindi'},
- {id:'idk',c:'ans',p:'🤷',en:"I don't know",fil:'Hindi ko alam'},
- {id:'wait',c:'ans',p:'✋',en:'Wait',fil:'Sandali'},
- {id:'stop',c:'ans',p:'🛑',en:'Stop',fil:'Tigil'},
- {id:'again',c:'ans',p:'🔁',en:'Again',fil:'Ulit',sayEn:'Again, please',sayFil:'Ulitin mo'},
- {id:'pain',c:'body',p:'🤕',en:'Pain',fil:'Masakit',sayEn:'It hurts',sayFil:'Masakit'},
- {id:'itchy',c:'body',p:'🐜',en:'Itchy',fil:'Makati'},
- {id:'hot',c:'body',p:'🥵',en:'Hot',fil:'Mainit',sayEn:"I'm hot",sayFil:'Naiinitan ako'},
- {id:'cold',c:'body',p:'🥶',en:'Cold',fil:'Malamig',sayEn:"I'm cold",sayFil:'Nilalamig ako'},
- {id:'tired',c:'body',p:'😴',en:'Tired',fil:'Pagod',sayEn:"I'm tired",sayFil:'Pagod ako'},
- {id:'breathe',c:'body',p:'😮‍💨',en:"Can't breathe",fil:'Hirap huminga',sayEn:"I can't breathe",sayFil:'Hirap akong huminga'},
- {id:'dizzy',c:'body',p:'😵‍💫',en:'Dizzy',fil:'Nahihilo',sayEn:"I'm dizzy",sayFil:'Nahihilo ako'},
- {id:'sick',c:'body',p:'🤢',en:'Nauseous',fil:'Nasusuka',sayEn:'I feel like throwing up',sayFil:'Nasusuka ako'},
- {id:'water',c:'needs',p:'💧',en:'Water',fil:'Tubig'},
- {id:'food',c:'needs',p:'🍚',en:'Hungry',fil:'Gutom',sayEn:"I'm hungry",sayFil:'Gutom ako'},
- {id:'toilet',c:'needs',p:'🚻',en:'Toilet',fil:'CR',sayEn:'I need the toilet',sayFil:'Kailangan kong mag-CR'},
- {id:'bedpan',at:'hospital',c:'needs',p:'🪣',en:'Bedpan',fil:'Arinola',sayEn:'I need the bedpan',sayFil:'Arinola'},
- {id:'turn',c:'needs',p:'🔄',en:'Turn me',fil:'Ibaling ako',sayFil:'Ibaling mo ako'},
- {id:'sit',c:'needs',p:'🪑',en:'Sit up',fil:'Paupo',sayEn:'Sit me up',sayFil:'Paupuin mo ako'},
- {id:'lie',c:'needs',p:'🛌',en:'Lie down',fil:'Pahiga',sayEn:'Lie me down',sayFil:'Pahigain mo ako'},
- {id:'blanket',c:'needs',p:'🧣',en:'Blanket',fil:'Kumot'},
- {id:'glasses',c:'needs',p:'👓',en:'Glasses',fil:'Salamin',sayEn:'My glasses',sayFil:'Salamin ko'},
- {id:'phone',c:'needs',p:'📱',en:'Phone',fil:'Cellphone',sayEn:'My phone',sayFil:'Cellphone ko'},
- {id:'iv',at:'hospital',c:'body',p:'💉',en:'IV hurts',fil:'Swero',sayEn:'My IV hurts',sayFil:'Masakit ang swero ko'},
- {id:'suction',at:'hospital',c:'needs',p:'🫁',en:'Suction',fil:'Pa-suction',sayEn:'I need suction, please',sayFil:'Pa-suction po'},
- {id:'mouth',c:'needs',p:'👄',en:'Dry mouth',fil:'Tuyo ang bibig',sayEn:'My mouth is dry',sayFil:'Tuyo ang bibig ko'},
- {id:'pillow',c:'needs',p:'🛏️',en:'Pillow',fil:'Unan',sayEn:'Fix my pillow',sayFil:'Ayusin ang unan ko'},
- {id:'tv',at:'home',c:'needs',p:'📺',en:'TV',fil:'TV',sayEn:'Turn on the TV',sayFil:'Buksan mo ang TV'},
- {id:'bath',at:'home',c:'needs',p:'🚿',en:'Bath',fil:'Ligo',sayEn:'I want a bath',sayFil:'Gusto kong maligo'},
- {id:'outside',at:'home',c:'needs',p:'🌳',en:'Outside',fil:'Sa labas',sayEn:'Take me outside',sayFil:'Dalhin mo ako sa labas'},
- {id:'coffee',at:'home',c:'needs',p:'☕',en:'Coffee',fil:'Kape',sayEn:'I want coffee',sayFil:'Gusto ko ng kape'},
- {id:'medicine',c:'needs',p:'💊',en:'Medicine',fil:'Gamot',sayEn:'My medicine',sayFil:'Gamot ko'},
- {id:'pray',c:'faith',p:'🙏',en:'Pray',fil:'Magdasal',sayEn:"Let's pray",sayFil:'Magdasal tayo'},
- {id:'music',c:'faith',p:'🎵',en:'Worship music',fil:'Himno',sayEn:'Play worship music, please',sayFil:'Patugtugin mo ang himno'},
- {id:'bible',c:'faith',p:'📖',en:'Bible',fil:'Bibliya',sayEn:'Read me the Bible, please',sayFil:'Basahan mo ako ng Bibliya'},
- {id:'quiet',c:'faith',p:'🤫',en:'Quiet',fil:'Tahimik',sayEn:'I want some quiet, please',sayFil:'Tahimik muna, please'},
- {id:'pastor',c:'faith',p:'⛪',en:'Pastor',fil:'Pastor',sayEn:'Call my pastor',sayFil:'Tawagin mo ang pastor ko'},
- {id:'nurse',at:'hospital',c:'ppl',p:'🧑‍⚕️',en:'Nurse',fil:'Nars',sayEn:'Call the nurse',sayFil:'Tawagin ang nars'},
- {id:'doctor',c:'ppl',p:'🩺',en:'Doctor',fil:'Doktor',sayEn:'Call the doctor',sayFil:'Tawagin ang doktor'},
- {id:'family',c:'ppl',p:'👨‍👩‍👧',en:'Family',fil:'Pamilya',sayEn:'My family',sayFil:'Pamilya ko'},
- {id:'help',c:'help',p:'🆘',en:'Help',fil:'Tulong',sayEn:'Help me, please!',sayFil:'Tulungan mo ako!'},
- {id:'painscale',c:'go',p:'🌡️',en:'Pain 0 to 10',fil:'Gaano kasakit',go:'pain'},
- {id:'spell',c:'go',p:'🔤',en:'Spell it',fil:'Isulat',go:'letters'}
-];
-const PAIN=[[0,'No pain','Walang sakit'],[1,'',''],[2,'Mild','Kaunti'],[3,'',''],[4,'',''],[5,'Medium','Katamtaman'],[6,'',''],[7,'',''],[8,'Bad','Matindi'],[9,'',''],[10,'Worst','Pinakamatindi']];
-const PHRASES=["I want water","I'm thirsty","I'm hungry","I need the toilet","I'm in pain","It hurts here","I'm cold","I'm hot","I'm tired","I want to sleep","Turn me over","Sit me up","Lie me down","Call the nurse","Call the doctor","Where is my family?","I want to go home","I love you","Thank you","I'm okay","I'm scared","Help me","Not now","Wait a moment","Please say that again","I don't understand","Turn off the light","Turn on the TV","Fix my pillow","My mouth is dry","Wipe my face","I want my phone","Leave me alone for now","Stay with me","What time is it?","Open the window","I want to sit outside","I want to brush my teeth","I need my medicine","Please pray for me","Let's pray together","Thank you, Lord","Praise the Lord","God is good","Amen","Play worship music","Play hymns","Turn the music down","Turn the music up","Read me a Bible verse","Read me a psalm","I want to hear a sermon","Call my pastor","I want quiet time","Please be quiet for now","Sing with me","My IV hurts","I need suction","Raise the bed","Lower the bed","When can I go home?","Is the doctor coming?",
-"Gusto ko ng tubig","Nauuhaw ako","Gutom na ako","Kailangan kong mag-CR","Masakit dito","Nilalamig ako","Naiinitan ako","Pagod na ako","Gusto kong matulog","Tawagin mo ang nars","Nasaan ang pamilya ko?","Gusto ko nang umuwi","Mahal kita","Salamat","Okay lang ako","Natatakot ako","Tulungan mo ako","Mamaya na","Sandali lang","Ulitin mo","Hindi ko maintindihan","Patayin mo ang ilaw","Buksan mo ang TV","Ayusin mo ang unan ko","Tuyo ang bibig ko","Punasan mo ang mukha ko","Dito ka lang","Anong oras na?","Gamot ko","Ipagdasal mo ako","Magdasal tayo","Salamat, Panginoon","Purihin ang Panginoon","Mabuti ang Diyos","Patugtugin mo ang himno","Hinaan mo ang musika","Lakasan mo ang musika","Basahan mo ako ng Bibliya","Tawagin mo ang pastor ko","Tahimik muna","Kumanta tayo","Masakit ang swero ko","Pa-suction po","Itaas ang kama","Ibaba ang kama","Kailan ako uuwi?","Darating ba ang doktor?"];
-const PHOSP=["Call the nurse","Is the doctor coming?","My IV hurts","I need suction","Raise the bed","Lower the bed","When can I go home?","I want to go home","Tawagin mo ang nars","Darating ba ang doktor?","Masakit ang swero ko","Pa-suction po","Itaas ang kama","Ibaba ang kama","Kailan ako uuwi?","Gusto ko nang umuwi"];
-const PHOME=["Turn on the TV","I want to sit outside","I want a bath","I want coffee","Change the channel","Call my family","Buksan mo ang TV","Gusto kong maligo","Gusto ko ng kape","Dalhin mo ako sa labas","Ilipat mo ang channel"];
-const LIKELY={hospital:{en:["I want water","Call the nurse","I'm in pain","Fix my pillow","I'm tired"],fil:["Gusto ko ng tubig","Tawagin mo ang nars","Masakit dito","Ayusin mo ang unan ko","Pagod na ako"]},
- home:{en:["I want water","I'm hungry","Turn on the TV","I want to sleep","Thank you"],fil:["Gusto ko ng tubig","Gutom na ako","Buksan mo ang TV","Gusto kong matulog","Salamat"]}};
-function builtins(){const other=S.place==='home'?PHOSP:PHOME;return [...PHRASES.filter(p=>!other.includes(p)),...(S.place==='home'?PHOME:PHOSP)]}
-const MALE=/\b(aaron|arthur|daniel|fred|gordon|grandpa|eddy|reed|rishi|rocko|ralph|junior|albert|alex|tom|thomas|oliver|evan|nathan|lee|david|mark|guy|ryan|george|james|male|man)\b/i;
-const FEMALE=/\b(samantha|karen|moira|tessa|fiona|victoria|kathy|shelley|sandy|flo|grandma|allison|ava|susan|zoe|nicky|serena|martha|kate|catherine|veena|zira|hazel|aria|jenny|female|woman|siri)\b/i;
-const ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('');
-const QW=["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"];
-const TL=/\b(ako|ko|mo|ka|ang|ng|na|sa|si|gusto|ayoko|hindi|oo|po|opo|tubig|masakit|salamat|mahal|kita|nasaan|tawagin|lang|naman|ba|ito|dito|wala|meron|kain|kumain|uwi|umuwi|tulungan|sige|nga|nang|kasi|pa|yung|ano|anong|saan|bakit|kailan)\b/i;
-
-const DEF={labels:'both',say:'en',engine:'device',voice:'',rate:'1',size:'1',kb:'abc',tapmode:'speak',sugsay:'0',n:'4',hold:'0',rpad:'0',hand:'left',about:'',place:'hospital',voicekind:'man',cvoice:'',likely:'1'};
-let S=Object.assign({},DEF,store.get('settings',{}));
-delete S.tapsay;
-if(S.rate==='0.95'||S.rate==='0.8'||S.rate==='1.1')S.rate={'0.95':'1','0.8':'0.85','1.1':'1.15'}[S.rate];
-let recent=store.get('recent',[]), claudeOn=store.get('claudeOn',false);
-let learn=store.get('learn',null);
-if(!learn||typeof learn!=='object'){learn={};const old=store.get('counts',{});for(const k in old){const t=recent.find(r=>r.toLowerCase()===k)||k;learn[k]={t,n:old[k],hospital:old[k],home:0,tod:[0,0,0,0],last:0}}}
-function tod(){const h=new Date().getHours();return h>=5&&h<11?0:h<17?(h>=11?1:3):h<22?2:3}
-const TODNAME=['morning','afternoon','evening','night'];
-function record(t){
-  const k=t.toLowerCase();const e=learn[k]||(learn[k]={t,n:0,hospital:0,home:0,tod:[0,0,0,0],last:0});
-  e.t=t;e.n++;e[S.place]=(e[S.place]||0)+1;e.tod[tod()]++;e.last=Date.now();
-  const ks=Object.keys(learn);if(ks.length>300){ks.sort((a,b)=>score(a)-score(b)).slice(0,ks.length-300).forEach(x=>delete learn[x])}
-  store.set('learn',learn);
-}
-function score(k){const e=learn[k];if(!e)return 0;return (e[S.place]||0)+e.n*.3+((e.tod&&e.tod[tod()])||0)*.7+(Date.now()-(e.last||0)<172800000?1:0)}
-function topLearned(min){return Object.keys(learn).filter(k=>(learn[k][S.place]||0)>=min).sort((a,b)=>score(b)-score(a)).map(k=>learn[k].t)}
-function likely(){
-  const n=Number(S.n);const mine=topLearned(2).slice(0,n);
-  const base=LIKELY[S.place][S.say==='fil'?'fil':'en'];
-  return [...new Set([...mine,...base])].slice(0,n);
-}
-let base='',frag='',mode='words',question='',spoken=false;
-let sugs=[],sugSrc='',answered='',lastTouch=0,lastFire={k:'',t:0};
-let sample=null,tts=null,dict=null,sampleChecked=false;
-
-function save(){store.set('settings',S)}
-function snapshot(){return {base,frag,mode,question,spoken}}
-
-/* ---------- rendering ---------- */
-function lab(w){
-  if(S.labels==='en')return `<b>${esc(w.en)}</b>`;
-  if(S.labels==='fil')return `<b>${esc(w.fil)}</b>`;
-  return `<b>${esc(w.en)}</b><i>${esc(w.fil)}</i>`;
-}
-const ALT={breathe:['😫'],dizzy:['😵'],hot:['🔥'],cold:['❄️'],bedpan:['🚽'],sit:['💺'],blanket:['🛏️'],nurse:['👩‍⚕️','🏥'],doctor:['🏥'],suction:['💨'],quiet:['🤐'],idk:['❓'],stop:['✋'],sick:['😷']};
-const emoCache={};let tofu=null;
-function emojiOK(e){
-  if(e in emoCache)return emoCache[e];
-  let ok=true;
-  try{
-    const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');
-    x.textBaseline='top';x.font='32px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-    const draw=t=>{x.clearRect(0,0,48,48);x.fillStyle='#000';x.fillText(t,4,4);return Array.prototype.join.call(x.getImageData(0,0,48,48).data,',')};
-    if(tofu===null)tofu=draw(String.fromCodePoint(0x10FFFD));
-    const one=x.measureText('😀').width;
-    if(one&&x.measureText(e).width>one*1.6)ok=false;
-    else{const d=draw(e);ok=d!==tofu&&/[1-9]/.test(d)}
-  }catch(_e){ok=true}
-  emoCache[e]=ok;return ok;
-}
-function pic(w){const list=[w.p].concat(ALT[w.id]||[]);for(const e of list)if(emojiOK(e))return e;return emojiOK('😀')?'':w.p}
-function renderWords(){
-  $('words').innerHTML=WORDS.filter(w=>!w.at||w.at===S.place).map(w=>{const e=pic(w);return `<button class="tile c-${w.c}${S.labels==='both'?'':' only'}${e?'':' nopic'}" data-a="${w.go?'tab':'word'}" data-v="${w.go||w.id}">${e?`<span class="emo" aria-hidden="true">${e}</span>`:''}${lab(w)}</button>`}).join('');
-}
-function renderKeys(){
-  const wide=matchMedia('(min-width:700px)').matches;
-  const k=$('keys');
-  if(S.kb==='qwerty'&&wide){
-    k.className='qw';
-    k.innerHTML=QW.map((r,i)=>r.split('').map(c=>`<button class="key" data-a="key" data-v="${c}">${c}</button>`).join('')+(i===1?'<span class="gap"></span>':'')+(i===2?'<span class="gap"></span><span class="gap"></span><span class="gap"></span>':'')).join('')
-      +`<button class="key wide" data-a="key" data-v=" ">Space</button><button class="key wide" data-a="back">⌫ Letter</button>`;
-  }else{
-    k.className='';
-    k.innerHTML=ABC.map(c=>`<button class="key" data-a="key" data-v="${c}">${c}</button>`).join('')
-      +`<button class="key wide" data-a="key" data-v=" ">Space</button><button class="key wide" data-a="back">⌫ Letter</button>`;
-  }
-}
-function painColor(n){const h=Math.round(130-n*13);return `hsl(${h},75%,62%)`}
-function renderPain(){
-  $('painkeys').innerHTML=PAIN.map(([n,en,fil])=>{
-    const t=S.labels==='en'?en:S.labels==='fil'?fil:(en?`${en} · ${fil}`:'');
-    return `<button class="pk" style="background:${painColor(n)}" data-a="pain" data-v="${n}"><b>${n}</b><i>${esc(t)}</i></button>`}).join('');
-}
-function renderRecent(){
-  $('reclist').innerHTML=recent.length?recent.map((r,i)=>`<button class="rec" data-a="recent" data-v="${i}">${esc(r)}</button>`).join(''):'<p class="empty">Things he says will show here.</p>';
-}
-function renderMsg(){
-  const m=$('msg');
-  if(!base&&!frag){m.innerHTML='<span class="ph">Spell with Letters to write here</span>';m.classList.remove('done');return}
-  m.innerHTML=`${esc(base)}${frag?`<span class="frag">${esc(frag)}</span>`:''}`;
-  m.classList.toggle('done',spoken);
-}
-function renderTabs(){
-  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.v===mode)));
-  ['words','letters','pain','recent'].forEach(p=>$('p-'+p).hidden=p!==mode);
-}
-function renderSugs(){
-  const el=$('sugs');let h='';
-  if(sample&&!claudeOn&&(mode==='letters'||question))h+=`<button class="chip" data-a="enable">Turn on Claude suggestions</button>`;
-  if(sugSrc==='likely'&&sugs.length)h+=`<span class="lk">Likely now</span>`;
-  h+=sugs.map((s,i)=>`<button class="sug ${sugSrc}" data-a="sug" data-v="${i}">${esc(s)}</button>`).join('');
-  el.innerHTML=h;el.classList.remove('fade');
-}
-function note(t){$('sugnote').textContent=t||''}
-function safe(name,fn){try{fn()}catch(e){try{window.__tbErr&&window.__tbErr(name+': '+(e&&e.message?e.message:e))}catch(_e){}}}
-function applySettings(){
-  safe('sizes',()=>{const r=document.documentElement.style;r.setProperty('--s',S.size);r.setProperty('--rpad',S.rpad+'%');document.body.classList.toggle('mirror',S.hand==='right')});
-  safe('settings',()=>{for(const k of Object.keys(DEF)){const e=$('s-'+k);if(e&&e.value!==S[k])e.value=S[k]}});
-  safe('place',()=>{$('placebtn').textContent=S.place==='home'?'At home':'Hospital'});
-  safe('pictures',renderWords);safe('letters',renderKeys);safe('pain',renderPain);safe('voice',voiceInfo);
-}
-
-/* ---------- message ---------- */
-function startFresh(){if(spoken){base='';frag='';spoken=false}}
-function full(){return (base+frag).replace(/\s+/g,' ').trim()}
-function addWord(t){startFresh();base=(base+frag).replace(/\s*$/,'');base=(base?base+' ':'')+t+' ';frag='';renderMsg()}
-function wordText(w){return S.say==='fil'?(w.sayFil||w.fil):(w.sayEn||w.en)}
-let lastSaid='';
-function remember(t){recent=[t,...recent.filter(x=>x!==t)].slice(0,15);store.set('recent',recent);record(t);renderRecent()}
-function sayOnly(t,lang,keep){speak(t,lang||(TL.test(t)?'fil':'en'));lastSaid=t;if(keep)remember(t);note('Said: '+t)}
-function speakMsg(){
-  const t=full();if(!t)return;
-  speak(t,TL.test(t)?'fil':'en');
-  remember(t);lastSaid=t;base='';frag='';spoken=false;
-  renderMsg();refreshLocal();note('Said: '+t+'. Show big or Recent can bring it back.');
-}
-
-/* ---------- speech ---------- */
-let voices=[];
-const NOVELTY=/\b(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|ralph|junior|kathy|deranged|hysterical|princess|bruce|agnes|vicki|victoria|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
-function quality(v){const t=(v.name+' '+v.voiceURI).toLowerCase();return t.includes('premium')?3:t.includes('enhanced')?2:t.includes('compact')?0:1}
-function isMan(v){return MALE.test(v.name)&&!FEMALE.test(v.name)}
-function loadVoices(){
-  const ss=window.speechSynthesis;if(!ss)return;
-  try{voices=ss.getVoices().filter(v=>/^(en|fil|tl)/i.test(v.lang)&&!NOVELTY.test(v.name))}catch(_e){voices=[]}
-  voices.sort((x,y)=>(Number(isMan(y))-Number(isMan(x)))||(quality(y)-quality(x))||x.name.localeCompare(y.name));
-  const sel=$('s-voice');const cur=S.voice;
-  const tag=v=>quality(v)===3?', premium':quality(v)===2?', enhanced':'';
-  sel.innerHTML='<option value="">Automatic</option>'+voices.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)}${tag(v)})</option>`).join('');
-  sel.value=voices.some(v=>v.voiceURI===cur)?cur:'';
-  voiceInfo();
-}
-function kindOk(v){if(S.voicekind==='man')return isMan(v);if(S.voicekind==='woman')return FEMALE.test(v.name);return true}
-function best(list){return [...list].sort((x,y)=>(quality(y)-quality(x))||(Number(/^en[-_]US/i.test(y.lang))-Number(/^en[-_]US/i.test(x.lang))))[0]||null}
-function pickVoice(lang){
-  if(S.voice){const v=voices.find(v=>v.voiceURI===S.voice);if(v)return v}
-  const ok=voices.filter(kindOk);
-  if(lang==='fil'){const f=best(ok.filter(v=>/^(fil|tl)/i.test(v.lang)));if(f)return f}
-  return best(ok.filter(v=>/^en/i.test(v.lang)))||best(voices.filter(v=>/^en/i.test(v.lang)));
-}
-function voiceInfo(){
-  const el=$('voiceinfo');if(!el)return;
-  if(!window.speechSynthesis){el.textContent='This view has no device voice, so the Claude voice is used.';return}
-  if(!voices.length){el.textContent='No device voices are listed yet. Tap a word once, then open Settings again.';return}
-  const v=pickVoice('en');const f=voices.find(x=>/^(fil|tl)/i.test(x.lang));
-  const low=v&&quality(v)<2;
-  el.textContent=(v?`Speaking with ${v.name}. `:'')
-   +(S.voicekind==='man'&&v&&!isMan(v)&&!S.voice?"No natural man's voice found on this iPad. ":'')
-   +(low||(S.voicekind==='man'&&v&&!isMan(v))?"For a more natural voice, download one on the iPad in Settings > Accessibility > Spoken Content > Voices > English, such as Aaron or Arthur (Enhanced), then reopen this page. ":'')
-   +(f?`Filipino voice found: ${f.name}.`:'No Filipino voice on this device, so Filipino words are read by the English voice.');
-}
-function speaking(on){$('speak').classList.toggle('on',!!on)}
-function speak(text,lang){
-  if(!text)return;
-  if(S.engine==='claude'&&tts){speakClaude(text,lang,true);return}
-  if(!speakDevice(text,lang))speakClaude(text,lang,false);
-}
-function speakDevice(text,lang){
-  const ss=window.speechSynthesis;
-  if(!ss||!window.SpeechSynthesisUtterance)return false;
-  try{
-    ss.cancel();
-    const u=new SpeechSynthesisUtterance(text);
-    const v=pickVoice(lang);
-    if(v){u.voice=v;u.lang=v.lang}else u.lang=lang==='fil'?'fil-PH':'en-US';
-    u.rate=Number(S.rate)||1;
-    u.pitch=1;
-    let started=false;
-    u.onstart=()=>{started=true;speaking(true)};
-    u.onend=()=>{started=true;speaking(false)};u.onerror=()=>speaking(false);
-    ss.speak(u);
-    setTimeout(()=>{if(!started&&!ss.speaking){speaking(false);if(tts)speakClaude(text,lang,false);else note('No sound came out. Check that the iPad is not muted and the volume is up.')}},1600);
-    return true;
-  }catch(_e){return false}
-}
-function speakClaude(text,lang,fallback){
-  if(!tts){if(fallback)speakDevice(text,lang);else note('Sound is not available here. The message is on screen; tap Show big.');return}
-  const opt={rate:Number(S.rate)||1};if(S.cvoice)opt.voice=S.cvoice;
-  speaking(true);
-  tts.speak(text,opt).then(()=>speaking(false)).catch(e=>{
-    speaking(false);
-    if(e&&e.code==='rate_limited')note('The Claude voice is busy for a moment.');
-    else if(fallback)speakDevice(text,lang);
-  });
-}
-
-/* ---------- suggestions ---------- */
-function norm(s){return s.toLowerCase().replace(/[^a-z0-9ñ\s-]/g,'').replace(/\s+/g,' ').trim()}
-function localMatch(q){
-  q=norm(q);if(!q)return[];
-  const toks=q.split(' ');const flat=q.replace(/ /g,'');
-  const pool=[...new Set([...recent,...Object.values(learn).map(e=>e.t),...builtins()])];
-  const scored=[];
-  for(const p of pool){
-    const ws=norm(p).split(' ');let s=0;
-    if(toks.length>1){if(toks.every((t,i)=>ws[i]&&ws[i].startsWith(t)))s=5}
-    else{
-      const ini=ws.map(w=>w[0]).join('');
-      if(flat.length>=2&&ini.startsWith(flat))s=6;
-      else if(ws[0].startsWith(flat))s=5;
-      else if(ws.some(w=>w.startsWith(flat)))s=flat.length>=2?3:1;
+  var builtins = function builtins() {
+    var other = S.place === 'home' ? PHOSP : PHOME;
+    return [].concat(_toConsumableArray(PHRASES.filter(function (p) {
+      return !other.includes(p);
+    })), _toConsumableArray(S.place === 'home' ? PHOME : PHOSP));
+  };
+  var tod = function tod() {
+    var h = new Date().getHours();
+    return h >= 5 && h < 11 ? 0 : h < 17 ? h >= 11 ? 1 : 3 : h < 22 ? 2 : 3;
+  };
+  var record = function record(t) {
+    var k = t.toLowerCase();
+    var e = learn[k] || (learn[k] = {
+      t: t,
+      n: 0,
+      hospital: 0,
+      home: 0,
+      tod: [0, 0, 0, 0],
+      last: 0
+    });
+    e.t = t;
+    e.n++;
+    e[S.place] = (e[S.place] || 0) + 1;
+    e.tod[tod()]++;
+    e.last = Date.now();
+    var ks = Object.keys(learn);
+    if (ks.length > 300) {
+      ks.sort(function (a, b) {
+        return score(a) - score(b);
+      }).slice(0, ks.length - 300).forEach(function (x) {
+        return delete learn[x];
+      });
     }
-    if(s){s+=Math.min(4,score(p.toLowerCase())*.5);if(recent.includes(p))s+=.5;scored.push([s,p])}
+    store.set('learn', learn);
+  };
+  var score = function score(k) {
+    var e = learn[k];
+    if (!e) return 0;
+    return (e[S.place] || 0) + e.n * .3 + (e.tod && e.tod[tod()] || 0) * .7 + (Date.now() - (e.last || 0) < 172800000 ? 1 : 0);
+  };
+  var topLearned = function topLearned(min) {
+    return Object.keys(learn).filter(function (k) {
+      return (learn[k][S.place] || 0) >= min;
+    }).sort(function (a, b) {
+      return score(b) - score(a);
+    }).map(function (k) {
+      return learn[k].t;
+    });
+  };
+  var likely = function likely() {
+    var n = Number(S.n);
+    var mine = topLearned(2).slice(0, n);
+    var base = LIKELY[S.place][S.say === 'fil' ? 'fil' : 'en'];
+    return _toConsumableArray(new Set([].concat(_toConsumableArray(mine), _toConsumableArray(base)))).slice(0, n);
+  };
+  var save = function save() {
+    store.set('settings', S);
+  };
+  var snapshot = function snapshot() {
+    return {
+      base: base,
+      frag: frag,
+      mode: mode,
+      question: question,
+      spoken: spoken
+    };
+  };
+  /* ---------- rendering ---------- */
+  var lab = function lab(w) {
+    if (S.labels === 'en') return "<b>" + esc(w.en) + "</b>";
+    if (S.labels === 'fil') return "<b>" + esc(w.fil) + "</b>";
+    return "<b>" + esc(w.en) + "</b><i>" + esc(w.fil) + "</i>";
+  };
+  var emojiOK = function emojiOK(e) {
+    if (e in emoCache) return emoCache[e];
+    var ok = true;
+    try {
+      var c = document.createElement('canvas');
+      c.width = c.height = 48;
+      var x = c.getContext('2d');
+      x.textBaseline = 'top';
+      x.font = '32px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      var draw = function draw(t) {
+        x.clearRect(0, 0, 48, 48);
+        x.fillStyle = '#000';
+        x.fillText(t, 4, 4);
+        return Array.prototype.join.call(x.getImageData(0, 0, 48, 48).data, ',');
+      };
+      if (tofu === null) tofu = draw(String.fromCodePoint(0x10FFFD));
+      var one = x.measureText('😀').width;
+      if (one && x.measureText(e).width > one * 1.6) ok = false;else {
+        var d = draw(e);
+        ok = d !== tofu && /[1-9]/.test(d);
+      }
+    } catch (_e) {
+      ok = true;
+    }
+    emoCache[e] = ok;
+    return ok;
+  };
+  var pic = function pic(w) {
+    var list = [w.p].concat(ALT[w.id] || []);
+    for (var _iterator = _createForOfIteratorHelperLoose(list), _step; !(_step = _iterator()).done;) {
+      var e = _step.value;
+      if (emojiOK(e)) return e;
+    }
+    return emojiOK('😀') ? '' : w.p;
+  };
+  var renderWords = function renderWords() {
+    $('words').innerHTML = WORDS.filter(function (w) {
+      return !w.at || w.at === S.place;
+    }).map(function (w) {
+      var e = pic(w);
+      return "<button class=\"tile c-" + w.c + (S.labels === 'both' ? '' : ' only') + (e ? '' : ' nopic') + "\" data-a=\"" + (w.go ? 'tab' : 'word') + "\" data-v=\"" + (w.go || w.id) + "\">" + (e ? "<span class=\"emo\" aria-hidden=\"true\">" + e + "</span>" : '') + lab(w) + "</button>";
+    }).join('');
+  };
+  var renderKeys = function renderKeys() {
+    var wide = matchMedia('(min-width:700px)').matches;
+    var k = $('keys');
+    if (S.kb === 'qwerty' && wide) {
+      k.className = 'qw';
+      k.innerHTML = QW.map(function (r, i) {
+        return r.split('').map(function (c) {
+          return "<button class=\"key\" data-a=\"key\" data-v=\"" + c + "\">" + c + "</button>";
+        }).join('') + (i === 1 ? '<span class="gap"></span>' : '') + (i === 2 ? '<span class="gap"></span><span class="gap"></span><span class="gap"></span>' : '');
+      }).join('') + "<button class=\"key wide\" data-a=\"key\" data-v=\" \">Space</button><button class=\"key wide\" data-a=\"back\">\u232B Letter</button>";
+    } else {
+      k.className = '';
+      k.innerHTML = ABC.map(function (c) {
+        return "<button class=\"key\" data-a=\"key\" data-v=\"" + c + "\">" + c + "</button>";
+      }).join('') + "<button class=\"key wide\" data-a=\"key\" data-v=\" \">Space</button><button class=\"key wide\" data-a=\"back\">\u232B Letter</button>";
+    }
+  };
+  var painColor = function painColor(n) {
+    var h = Math.round(130 - n * 13);
+    return "hsl(" + h + ",75%,62%)";
+  };
+  var renderPain = function renderPain() {
+    $('painkeys').innerHTML = PAIN.map(function (_ref) {
+      var _ref2 = _slicedToArray(_ref, 3),
+        n = _ref2[0],
+        en = _ref2[1],
+        fil = _ref2[2];
+      var t = S.labels === 'en' ? en : S.labels === 'fil' ? fil : en ? en + " \xB7 " + fil : '';
+      return "<button class=\"pk\" style=\"background:" + painColor(n) + "\" data-a=\"pain\" data-v=\"" + n + "\"><b>" + n + "</b><i>" + esc(t) + "</i></button>";
+    }).join('');
+  };
+  var renderRecent = function renderRecent() {
+    $('reclist').innerHTML = recent.length ? recent.map(function (r, i) {
+      return "<button class=\"rec\" data-a=\"recent\" data-v=\"" + i + "\">" + esc(r) + "</button>";
+    }).join('') : '<p class="empty">Things he says will show here.</p>';
+  };
+  var renderMsg = function renderMsg() {
+    var m = $('msg');
+    if (!base && !frag) {
+      m.innerHTML = '<span class="ph">Spell with Letters to write here</span>';
+      m.classList.remove('done');
+      return;
+    }
+    m.innerHTML = "" + esc(base) + (frag ? "<span class=\"frag\">" + esc(frag) + "</span>" : '');
+    m.classList.toggle('done', spoken);
+  };
+  var renderTabs = function renderTabs() {
+    document.querySelectorAll('.tab').forEach(function (t) {
+      return t.setAttribute('aria-pressed', String(t.dataset.v === mode));
+    });
+    ['words', 'letters', 'pain', 'recent'].forEach(function (p) {
+      return $('p-' + p).hidden = p !== mode;
+    });
+  };
+  var renderSugs = function renderSugs() {
+    var el = $('sugs');
+    var h = '';
+    if (sample && !claudeOn && (mode === 'letters' || question)) h += "<button class=\"chip\" data-a=\"enable\">Turn on Claude suggestions</button>";
+    if (sugSrc === 'likely' && sugs.length) h += "<span class=\"lk\">Likely now</span>";
+    h += sugs.map(function (s, i) {
+      return "<button class=\"sug " + sugSrc + "\" data-a=\"sug\" data-v=\"" + i + "\">" + esc(s) + "</button>";
+    }).join('');
+    el.innerHTML = h;
+    el.classList.remove('fade');
+  };
+  var note = function note(t) {
+    $('sugnote').textContent = t || '';
+  };
+  var safe = function safe(name, fn) {
+    try {
+      fn();
+    } catch (e) {
+      try {
+        window.__tbErr && window.__tbErr(name + ': ' + (e && e.message ? e.message : e));
+      } catch (_e) {}
+    }
+  };
+  var applySettings = function applySettings() {
+    safe('sizes', function () {
+      var r = document.documentElement.style;
+      r.setProperty('--s', S.size);
+      r.setProperty('--rpad', S.rpad + '%');
+      document.body.classList.toggle('mirror', S.hand === 'right');
+    });
+    safe('settings', function () {
+      for (var _i = 0, _Object$keys = Object.keys(DEF); _i < _Object$keys.length; _i++) {
+        var _k = _Object$keys[_i];
+        var e = $('s-' + _k);
+        if (e && e.value !== S[_k]) e.value = S[_k];
+      }
+    });
+    safe('place', function () {
+      $('placebtn').textContent = S.place === 'home' ? 'At home' : 'Hospital';
+    });
+    safe('pictures', renderWords);
+    safe('letters', renderKeys);
+    safe('pain', renderPain);
+    safe('voice', voiceInfo);
+  };
+  /* ---------- message ---------- */
+  var startFresh = function startFresh() {
+    if (spoken) {
+      base = '';
+      frag = '';
+      spoken = false;
+    }
+  };
+  var full = function full() {
+    return (base + frag).replace(/\s+/g, ' ').trim();
+  };
+  var addWord = function addWord(t) {
+    startFresh();
+    base = (base + frag).replace(/\s*$/, '');
+    base = (base ? base + ' ' : '') + t + ' ';
+    frag = '';
+    renderMsg();
+  };
+  var wordText = function wordText(w) {
+    return S.say === 'fil' ? w.sayFil || w.fil : w.sayEn || w.en;
+  };
+  var remember = function remember(t) {
+    recent = [t].concat(_toConsumableArray(recent.filter(function (x) {
+      return x !== t;
+    }))).slice(0, 15);
+    store.set('recent', recent);
+    record(t);
+    renderRecent();
+  };
+  var sayOnly = function sayOnly(t, lang, keep) {
+    speak(t, lang || (TL.test(t) ? 'fil' : 'en'));
+    lastSaid = t;
+    if (keep) remember(t);
+    note('Said: ' + t);
+  };
+  var speakMsg = function speakMsg() {
+    var t = full();
+    if (!t) return;
+    speak(t, TL.test(t) ? 'fil' : 'en');
+    remember(t);
+    lastSaid = t;
+    base = '';
+    frag = '';
+    spoken = false;
+    renderMsg();
+    refreshLocal();
+    note('Said: ' + t + '. Show big or Recent can bring it back.');
+  };
+  /* ---------- speech ---------- */
+  var quality = function quality(v) {
+    var t = (v.name + ' ' + v.voiceURI).toLowerCase();
+    return t.includes('premium') ? 3 : t.includes('enhanced') ? 2 : t.includes('compact') ? 0 : 1;
+  };
+  var isMan = function isMan(v) {
+    return MALE.test(v.name) && !FEMALE.test(v.name);
+  };
+  var loadVoices = function loadVoices() {
+    var ss = window.speechSynthesis;
+    if (!ss) return;
+    try {
+      voices = ss.getVoices().filter(function (v) {
+        return /^(en|fil|tl)/i.test(v.lang) && !NOVELTY.test(v.name);
+      });
+    } catch (_e) {
+      voices = [];
+    }
+    voices.sort(function (x, y) {
+      return Number(isMan(y)) - Number(isMan(x)) || quality(y) - quality(x) || x.name.localeCompare(y.name);
+    });
+    var sel = $('s-voice');
+    var cur = S.voice;
+    var tag = function tag(v) {
+      return quality(v) === 3 ? ', premium' : quality(v) === 2 ? ', enhanced' : '';
+    };
+    sel.innerHTML = '<option value="">Automatic</option>' + voices.map(function (v) {
+      return "<option value=\"" + esc(v.voiceURI) + "\">" + esc(v.name) + " (" + esc(v.lang) + tag(v) + ")</option>";
+    }).join('');
+    sel.value = voices.some(function (v) {
+      return v.voiceURI === cur;
+    }) ? cur : '';
+    voiceInfo();
+  };
+  var kindOk = function kindOk(v) {
+    if (S.voicekind === 'man') return isMan(v);
+    if (S.voicekind === 'woman') return FEMALE.test(v.name);
+    return true;
+  };
+  var best = function best(list) {
+    return _toConsumableArray(list).sort(function (x, y) {
+      return quality(y) - quality(x) || Number(/^en[-_]US/i.test(y.lang)) - Number(/^en[-_]US/i.test(x.lang));
+    })[0] || null;
+  };
+  var pickVoice = function pickVoice(lang) {
+    if (S.voice) {
+      var v = voices.find(function (v) {
+        return v.voiceURI === S.voice;
+      });
+      if (v) return v;
+    }
+    var ok = voices.filter(kindOk);
+    if (lang === 'fil') {
+      var f = best(ok.filter(function (v) {
+        return /^(fil|tl)/i.test(v.lang);
+      }));
+      if (f) return f;
+    }
+    return best(ok.filter(function (v) {
+      return /^en/i.test(v.lang);
+    })) || best(voices.filter(function (v) {
+      return /^en/i.test(v.lang);
+    }));
+  };
+  var voiceInfo = function voiceInfo() {
+    var el = $('voiceinfo');
+    if (!el) return;
+    if (!window.speechSynthesis) {
+      el.textContent = 'This view has no device voice, so the Claude voice is used.';
+      return;
+    }
+    if (!voices.length) {
+      el.textContent = 'No device voices are listed yet. Tap a word once, then open Settings again.';
+      return;
+    }
+    var v = pickVoice('en');
+    var f = voices.find(function (x) {
+      return /^(fil|tl)/i.test(x.lang);
+    });
+    var low = v && quality(v) < 2;
+    el.textContent = (v ? "Speaking with " + v.name + ". " : '') + (S.voicekind === 'man' && v && !isMan(v) && !S.voice ? "No natural man's voice found on this iPad. " : '') + (low || S.voicekind === 'man' && v && !isMan(v) ? "For a more natural voice, download one on the iPad in Settings > Accessibility > Spoken Content > Voices > English, such as Aaron or Arthur (Enhanced), then reopen this page. " : '') + (f ? "Filipino voice found: " + f.name + "." : 'No Filipino voice on this device, so Filipino words are read by the English voice.');
+  };
+  var speaking = function speaking(on) {
+    $('speak').classList.toggle('on', !!on);
+  };
+  var speak = function speak(text, lang) {
+    if (!text) return;
+    if (S.engine === 'claude' && tts) {
+      speakClaude(text, lang, true);
+      return;
+    }
+    if (!speakDevice(text, lang)) speakClaude(text, lang, false);
+  };
+  var speakDevice = function speakDevice(text, lang) {
+    var ss = window.speechSynthesis;
+    if (!ss || !window.SpeechSynthesisUtterance) return false;
+    try {
+      ss.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      var v = pickVoice(lang);
+      if (v) {
+        u.voice = v;
+        u.lang = v.lang;
+      } else u.lang = lang === 'fil' ? 'fil-PH' : 'en-US';
+      u.rate = Number(S.rate) || 1;
+      u.pitch = 1;
+      var started = false;
+      u.onstart = function () {
+        started = true;
+        speaking(true);
+      };
+      u.onend = function () {
+        started = true;
+        speaking(false);
+      };
+      u.onerror = function () {
+        return speaking(false);
+      };
+      ss.speak(u);
+      setTimeout(function () {
+        if (!started && !ss.speaking) {
+          speaking(false);
+          if (tts) speakClaude(text, lang, false);else note('No sound came out. Check that the iPad is not muted and the volume is up.');
+        }
+      }, 1600);
+      return true;
+    } catch (_e) {
+      return false;
+    }
+  };
+  var speakClaude = function speakClaude(text, lang, fallback) {
+    if (!tts) {
+      if (fallback) speakDevice(text, lang);else note('Sound is not available here. The message is on screen; tap Show big.');
+      return;
+    }
+    var opt = {
+      rate: Number(S.rate) || 1
+    };
+    if (S.cvoice) opt.voice = S.cvoice;
+    speaking(true);
+    tts.speak(text, opt).then(function () {
+      return speaking(false);
+    }).catch(function (e) {
+      speaking(false);
+      if (e && e.code === 'rate_limited') note('The Claude voice is busy for a moment.');else if (fallback) speakDevice(text, lang);
+    });
+  };
+  /* ---------- suggestions ---------- */
+  var norm = function norm(s) {
+    return s.toLowerCase().replace(/[^a-z0-9ñ\s-]/g, '').replace(/\s+/g, ' ').trim();
+  };
+  var localMatch = function localMatch(q) {
+    q = norm(q);
+    if (!q) return [];
+    var toks = q.split(' ');
+    var flat = q.replace(/ /g, '');
+    var pool = _toConsumableArray(new Set([].concat(_toConsumableArray(recent), _toConsumableArray(Object.values(learn).map(function (e) {
+      return e.t;
+    })), _toConsumableArray(builtins()))));
+    var scored = [];
+    var _loop2 = function _loop2() {
+      var p = _step2.value;
+      var ws = norm(p).split(' ');
+      var s = 0;
+      if (toks.length > 1) {
+        if (toks.every(function (t, i) {
+          return ws[i] && ws[i].startsWith(t);
+        })) s = 5;
+      } else {
+        var ini = ws.map(function (w) {
+          return w[0];
+        }).join('');
+        if (flat.length >= 2 && ini.startsWith(flat)) s = 6;else if (ws[0].startsWith(flat)) s = 5;else if (ws.some(function (w) {
+          return w.startsWith(flat);
+        })) s = flat.length >= 2 ? 3 : 1;
+      }
+      if (s) {
+        s += Math.min(4, score(p.toLowerCase()) * .5);
+        if (recent.includes(p)) s += .5;
+        scored.push([s, p]);
+      }
+    };
+    for (var _iterator2 = _createForOfIteratorHelperLoose(pool), _step2; !(_step2 = _iterator2()).done;) {
+      _loop2();
+    }
+    scored.sort(function (a, b) {
+      return b[0] - a[0];
+    });
+    return scored.slice(0, Number(S.n)).map(function (x) {
+      return x[1];
+    });
+  };
+  var setSugs = function setSugs(list, src) {
+    var go = function go() {
+      sugs = list;
+      sugSrc = src;
+      renderSugs();
+    };
+    var quiet = performance.now() - lastTouch;
+    if (src === 'ai' && quiet < 900) {
+      $('sugs').classList.add('fade');
+      setTimeout(function () {
+        if (pendingAI === list) go();
+      }, 900 - quiet);
+      pendingAI = list;
+      return;
+    }
+    go();
+  };
+  var refreshLocal = function refreshLocal() {
+    pendingAI = null;
+    seq++;
+    if (ctrl) ctrl.abort();
+    if (frag.trim()) {
+      setSugs(localMatch(frag), 'local');
+    } else if (question && question !== answered) {
+      setSugs(S.say === 'fil' ? ['Oo', 'Hindi', 'Hindi ko alam'] : ['Yes', 'No', "I don't know"], 'local');
+    } else if (S.likely === '1') {
+      setSugs(likely(), 'likely');
+    } else {
+      sugs = [];
+      renderSugs();
+    }
+    schedulePredict();
+  };
+  var schedulePredict = function schedulePredict() {
+    clearTimeout(debT);
+    if (!sample || !claudeOn) return;
+    if (!frag.trim() && !(question && question !== answered)) return;
+    debT = setTimeout(predict, 550);
+  };
+  var prompt = function prompt() {
+    var n = Number(S.n);
+    var lines = ["You suggest phrases for a man who had a stroke and cannot speak. He picks what to say on a tablet with his left hand, so every tap is hard work. Guess what he most likely wants to say right now.", S.place === 'home' ? "He is at home now, recovering, with family around him." : "He is in hospital now, in bed, with nurses and family around him.", "It is " + TODNAME[tod()] + " where he is.", "He speaks Tagalog, English and Taglish. Offer the language that fits the situation. If unsure, give both English and Tagalog options."];
+    if (S.about.trim()) lines.push("About him, from his caregiver: " + S.about.trim().slice(0, 800));
+    if (question && question !== answered) lines.push("His caregiver just asked him: \"" + question.slice(0, 300) + "\"");
+    var habits = topLearned(2).slice(0, 8);
+    if (habits.length) lines.push("Things he often says here: " + habits.map(function (r) {
+      return "\"" + r + "\"";
+    }).join("; "));
+    if (recent.length) lines.push("Things he said recently, newest first: " + recent.slice(0, 5).map(function (r) {
+      return "\"" + r + "\"";
+    }).join("; "));
+    var f = frag.trim();
+    if (f) {
+      lines.push("Letters he has tapped so far: \"" + f + "\". The letters may be the start of his first word (like \"wa\" for \"water\"), the first letter of each word (like \"iww\" for \"I want water\"), or the start of a Tagalog word (like \"tu\" for \"tubig\"). A space means he started a new word. Every phrase must fit these letters in one of those ways.");
+    } else lines.push("He has not tapped any letters yet. Suggest short answers to the caregiver's question.");
+    lines.push("Give at most " + n + " phrases, most likely first. Each is 1 to 7 words, said by him in the first person, plain and natural, to his caregiver, family or nurse. No emoji, no explanations, no medical advice.");
+    lines.push('Reply with only JSON in this form: {"phrases":["...","..."]}');
+    return lines.join("\n\n");
+  };
+  var predict = function predict() {
+    if (!sample) return;
+    if (ctrl) ctrl.abort();
+    ctrl = window.AbortController ? new AbortController() : null;
+    var my = ++seq;
+    note('Claude is thinking…');
+    var opts = {
+      cache: true
+    };
+    if (ctrl) opts.signal = ctrl.signal;
+    sample.json(prompt(), opts).then(function (v) {
+      if (my !== seq) return;
+      var list = (v && Array.isArray(v.phrases) ? v.phrases : []).filter(function (x) {
+        return typeof x === 'string';
+      }).map(function (x) {
+        return x.trim();
+      }).filter(Boolean).slice(0, Number(S.n));
+      if (list.length) setSugs(list, 'ai');
+      note(list.length ? '' : 'No new ideas from Claude. Keep spelling.');
+    }).catch(function (e) {
+      if (my !== seq || e && e.name === 'AbortError') return;
+      if (e && e.code === 'not_granted') {
+        sample = null;
+        claudeOn = false;
+        note('Claude suggestions are off. Built-in phrases still work.');
+        renderSugs();
+        showClaudeState();
+        return;
+      }
+      note(e && e.code === 'rate_limited' ? 'Claude is busy. Showing built-in phrases.' : 'Claude did not answer. Showing built-in phrases.');
+    });
+  };
+  var enableClaude = function enableClaude() {
+    if (!sample) return;
+    note('Asking to turn on Claude suggestions…');
+    sample.json('Reply with only this JSON: {"ok":true}').then(function () {
+      claudeOn = true;
+      store.set('claudeOn', true);
+      note('');
+      renderSugs();
+      showClaudeState();
+      schedulePredict();
+    }).catch(function (e) {
+      note(e && e.code === 'not_granted' ? 'Claude suggestions were not allowed. Built-in phrases still work.' : 'Could not reach Claude just now. Try again in a moment.');
+    });
+  };
+  var showClaudeState = function showClaudeState() {
+    $('claudestate').textContent = !sampleChecked ? 'Checking whether Claude suggestions can run here…' : sample ? claudeOn ? 'Claude suggestions are on.' : 'Claude suggestions are ready. Tap "Turn on Claude suggestions" above the board once to allow them.' : 'Claude suggestions are not available in this view, so built-in phrases are used.';
+  };
+  /* ---------- actions ---------- */
+  var fire = function fire(b) {
+    var a = b.dataset.a,
+      v = b.dataset.v;
+    var key = a + '|' + (v || '');
+    var now = performance.now();
+    if (key === lastFire.k && now - lastFire.t < 500 && a !== 'key' && a !== 'back') return;
+    if ((a === 'key' || a === 'back') && key === lastFire.k && now - lastFire.t < 250) return;
+    lastFire = {
+      k: key,
+      t: now
+    };
+    switch (a) {
+      case 'word':
+        {
+          var w = WORDS.find(function (x) {
+            return x.id === v;
+          });
+          if (!w) return;
+          var t = wordText(w);
+          if (S.tapmode === 'speak') {
+            sayOnly(t, S.say, false);
+          } else {
+            addWord(t);
+            if (S.tapmode === 'both') speak(t, S.say);
+            refreshLocal();
+          }
+          break;
+        }
+      case 'tab':
+        mode = v;
+        renderTabs();
+        if (v === 'letters' || v === 'words') refreshLocal();
+        break;
+      case 'key':
+        startFresh();
+        frag += v.toLowerCase();
+        if (frag === ' ') frag = '';
+        renderMsg();
+        refreshLocal();
+        break;
+      case 'back':
+      case 'del':
+        if (spoken) {
+          spoken = false;
+          renderMsg();
+        }
+        if (frag) {
+          frag = frag.slice(0, -1);
+        } else if (base) {
+          base = base.replace(/\s*\S+\s*$/, '');
+          base = base ? base + ' ' : '';
+        }
+        renderMsg();
+        refreshLocal();
+        break;
+      case 'clear':
+        base = '';
+        frag = '';
+        spoken = false;
+        renderMsg();
+        refreshLocal();
+        break;
+      case 'speak':
+        speakMsg();
+        break;
+      case 'sug':
+        {
+          var _t = sugs[Number(v)];
+          if (!_t) return;
+          answered = question;
+          if (frag.trim()) {
+            startFresh();
+            frag = '';
+            addWord(_t);
+            sugs = [];
+            renderSugs();
+            note('');
+            if (S.sugsay === '1') speakMsg();
+          } else {
+            sayOnly(_t, null, true);
+            refreshLocal();
+          }
+          break;
+        }
+      case 'pain':
+        {
+          var n = Number(v);
+          var _t2 = S.say === 'fil' ? "Ang sakit ko ay " + n + " sa 10" : "My pain is " + n + " out of 10";
+          sayOnly(_t2, S.say, true);
+          break;
+        }
+      case 'recent':
+        {
+          var _t3 = recent[Number(v)];
+          if (!_t3) return;
+          sayOnly(_t3, null, true);
+          break;
+        }
+      case 'show':
+        {
+          var _t4 = full() || lastSaid;
+          if (!_t4) return;
+          $('bigtxt').textContent = _t4;
+          $('big').hidden = false;
+          break;
+        }
+      case 'closebig':
+        $('big').hidden = true;
+        break;
+      case 'settings':
+        showClaudeState();
+        try {
+          $('dlg').showModal();
+        } catch (_e) {
+          $('dlg').setAttribute('open', '');
+        }
+        break;
+      case 'closeset':
+        try {
+          $('dlg').close();
+        } catch (_e) {
+          $('dlg').removeAttribute('open');
+        }
+        break;
+      case 'clearrecent':
+        recent = [];
+        learn = {};
+        store.set('recent', recent);
+        store.set('learn', learn);
+        renderRecent();
+        refreshLocal();
+        break;
+      case 'place':
+        S.place = S.place === 'home' ? 'hospital' : 'home';
+        save();
+        applySettings();
+        refreshLocal();
+        break;
+      case 'qclear':
+        question = '';
+        answered = '';
+        $('q').value = '';
+        refreshLocal();
+        break;
+      case 'enable':
+        enableClaude();
+        break;
+      case 'mic':
+        toggleMic();
+        break;
+      case 'testvoice':
+        speak('Hello. I would like some water, please. Gusto ko ng tubig.', 'en');
+        break;
+    }
+  };
+  var onDown = function onDown(target, x, y, id) {
+    lastTouch = performance.now();
+    var b = target && target.closest ? target.closest('[data-a]') : null;
+    if (!b) {
+      down = null;
+      return;
+    }
+    down = {
+      b: b,
+      t: performance.now(),
+      x: x,
+      y: y,
+      id: id,
+      sc: scrollers().map(function (el) {
+        return el.scrollTop + ',' + el.scrollLeft;
+      })
+    };
+    b.classList.add('press');
+  };
+  var onMove = function onMove(x, y, id) {
+    if (down && id === down.id && Math.hypot(x - down.x, y - down.y) > MOVE) cancelTap();
+  };
+  var onUp = function onUp(x, y, id, ev) {
+    var d = down;
+    down = null;
+    clearPress();
+    if (!d || id !== d.id) return;
+    if (Math.hypot(x - d.x, y - d.y) > MOVE) return;
+    if (scrollers().some(function (el, i) {
+      return el.scrollTop + ',' + el.scrollLeft !== d.sc[i];
+    })) return;
+    var under = document.elementFromPoint(x, y);
+    if (!under || !under.closest || under.closest('[data-a]') !== d.b) return;
+    if (Number(S.hold) && performance.now() - d.t < Number(S.hold)) return;
+    if (ev && ev.cancelable) ev.preventDefault();
+    fire(d.b);
+  };
+  var toggleMic = function toggleMic() {
+    if (!dict) return;
+    if (listening) {
+      dict.stop().catch(function () {});
+      return;
+    }
+    $('q').value = '';
+    question = '';
+    dict.start().catch(function (err) {
+      if (err && err.code === 'not_granted') {
+        $('mic').hidden = true;
+      }
+    });
+  };
+  /* settings */
+  /* ---------- boot ---------- */
+  var oldSafariFixes = function oldSafariFixes() {
+    document.querySelectorAll('.tab .emo').forEach(function (el) {
+      if (!emojiOK(el.textContent)) el.style.display = 'none';
+    });
+    try {
+      var f = document.createElement('div');
+      f.style.display = 'flex';
+      f.style.flexDirection = 'column';
+      f.style.rowGap = '1px';
+      f.appendChild(document.createElement('div'));
+      f.appendChild(document.createElement('div'));
+      document.body.appendChild(f);
+      var gapOK = f.scrollHeight === 1;
+      f.parentNode.removeChild(f);
+      if (!gapOK) document.documentElement.classList.add('nogap');
+    } catch (_e) {}
+  };
+  var start = function start(d) {
+    safe('checks', oldSafariFixes);
+    d = d || {};
+    if (typeof d.base === 'string') base = d.base;
+    if (typeof d.frag === 'string') frag = d.frag;
+    if (['words', 'letters', 'pain', 'recent'].includes(d.mode)) mode = d.mode;
+    if (typeof d.question === 'string') {
+      question = d.question;
+      $('q').value = d.question;
+    }
+    spoken = !!d.spoken;
+    applySettings();
+    safe('tabs', renderTabs);
+    safe('message', renderMsg);
+    safe('recent', renderRecent);
+    safe('suggestions', refreshLocal);
+    safe('boot', function () {
+      var b = $('boot');
+      if (b && b.parentNode) b.parentNode.removeChild(b);
+    });
+    try {
+      if (window.claude && window.claude.hot) window.claude.hot.snapshot(snapshot);
+    } catch (_e) {}
+  };
+  var $ = function $(id) {
+    return document.getElementById(id);
+  };
+  var esc = function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c];
+    });
+  };
+  var store = {
+    get: function get(k, d) {
+      try {
+        var v = localStorage.getItem('talkboard.' + k);
+        return v == null ? d : JSON.parse(v);
+      } catch (_e) {
+        return d;
+      }
+    },
+    set: function set(k, v) {
+      try {
+        localStorage.setItem('talkboard.' + k, JSON.stringify(v));
+      } catch (_e) {}
+    }
+  };
+  var WORDS = [{
+    id: 'yes',
+    c: 'yes',
+    p: '👍',
+    en: 'Yes',
+    fil: 'Oo'
+  }, {
+    id: 'no',
+    c: 'no',
+    p: '👎',
+    en: 'No',
+    fil: 'Hindi'
+  }, {
+    id: 'idk',
+    c: 'ans',
+    p: '🤷',
+    en: "I don't know",
+    fil: 'Hindi ko alam'
+  }, {
+    id: 'wait',
+    c: 'ans',
+    p: '✋',
+    en: 'Wait',
+    fil: 'Sandali'
+  }, {
+    id: 'stop',
+    c: 'ans',
+    p: '🛑',
+    en: 'Stop',
+    fil: 'Tigil'
+  }, {
+    id: 'again',
+    c: 'ans',
+    p: '🔁',
+    en: 'Again',
+    fil: 'Ulit',
+    sayEn: 'Again, please',
+    sayFil: 'Ulitin mo'
+  }, {
+    id: 'pain',
+    c: 'body',
+    p: '🤕',
+    en: 'Pain',
+    fil: 'Masakit',
+    sayEn: 'It hurts',
+    sayFil: 'Masakit'
+  }, {
+    id: 'itchy',
+    c: 'body',
+    p: '🐜',
+    en: 'Itchy',
+    fil: 'Makati'
+  }, {
+    id: 'hot',
+    c: 'body',
+    p: '🥵',
+    en: 'Hot',
+    fil: 'Mainit',
+    sayEn: "I'm hot",
+    sayFil: 'Naiinitan ako'
+  }, {
+    id: 'cold',
+    c: 'body',
+    p: '🥶',
+    en: 'Cold',
+    fil: 'Malamig',
+    sayEn: "I'm cold",
+    sayFil: 'Nilalamig ako'
+  }, {
+    id: 'tired',
+    c: 'body',
+    p: '😴',
+    en: 'Tired',
+    fil: 'Pagod',
+    sayEn: "I'm tired",
+    sayFil: 'Pagod ako'
+  }, {
+    id: 'breathe',
+    c: 'body',
+    p: '😮‍💨',
+    en: "Can't breathe",
+    fil: 'Hirap huminga',
+    sayEn: "I can't breathe",
+    sayFil: 'Hirap akong huminga'
+  }, {
+    id: 'dizzy',
+    c: 'body',
+    p: '😵‍💫',
+    en: 'Dizzy',
+    fil: 'Nahihilo',
+    sayEn: "I'm dizzy",
+    sayFil: 'Nahihilo ako'
+  }, {
+    id: 'sick',
+    c: 'body',
+    p: '🤢',
+    en: 'Nauseous',
+    fil: 'Nasusuka',
+    sayEn: 'I feel like throwing up',
+    sayFil: 'Nasusuka ako'
+  }, {
+    id: 'water',
+    c: 'needs',
+    p: '💧',
+    en: 'Water',
+    fil: 'Tubig'
+  }, {
+    id: 'food',
+    c: 'needs',
+    p: '🍚',
+    en: 'Hungry',
+    fil: 'Gutom',
+    sayEn: "I'm hungry",
+    sayFil: 'Gutom ako'
+  }, {
+    id: 'toilet',
+    c: 'needs',
+    p: '🚻',
+    en: 'Toilet',
+    fil: 'CR',
+    sayEn: 'I need the toilet',
+    sayFil: 'Kailangan kong mag-CR'
+  }, {
+    id: 'bedpan',
+    at: 'hospital',
+    c: 'needs',
+    p: '🪣',
+    en: 'Bedpan',
+    fil: 'Arinola',
+    sayEn: 'I need the bedpan',
+    sayFil: 'Arinola'
+  }, {
+    id: 'turn',
+    c: 'needs',
+    p: '🔄',
+    en: 'Turn me',
+    fil: 'Ibaling ako',
+    sayFil: 'Ibaling mo ako'
+  }, {
+    id: 'sit',
+    c: 'needs',
+    p: '🪑',
+    en: 'Sit up',
+    fil: 'Paupo',
+    sayEn: 'Sit me up',
+    sayFil: 'Paupuin mo ako'
+  }, {
+    id: 'lie',
+    c: 'needs',
+    p: '🛌',
+    en: 'Lie down',
+    fil: 'Pahiga',
+    sayEn: 'Lie me down',
+    sayFil: 'Pahigain mo ako'
+  }, {
+    id: 'blanket',
+    c: 'needs',
+    p: '🧣',
+    en: 'Blanket',
+    fil: 'Kumot'
+  }, {
+    id: 'glasses',
+    c: 'needs',
+    p: '👓',
+    en: 'Glasses',
+    fil: 'Salamin',
+    sayEn: 'My glasses',
+    sayFil: 'Salamin ko'
+  }, {
+    id: 'phone',
+    c: 'needs',
+    p: '📱',
+    en: 'Phone',
+    fil: 'Cellphone',
+    sayEn: 'My phone',
+    sayFil: 'Cellphone ko'
+  }, {
+    id: 'iv',
+    at: 'hospital',
+    c: 'body',
+    p: '💉',
+    en: 'IV hurts',
+    fil: 'Swero',
+    sayEn: 'My IV hurts',
+    sayFil: 'Masakit ang swero ko'
+  }, {
+    id: 'suction',
+    at: 'hospital',
+    c: 'needs',
+    p: '🫁',
+    en: 'Suction',
+    fil: 'Pa-suction',
+    sayEn: 'I need suction, please',
+    sayFil: 'Pa-suction po'
+  }, {
+    id: 'mouth',
+    c: 'needs',
+    p: '👄',
+    en: 'Dry mouth',
+    fil: 'Tuyo ang bibig',
+    sayEn: 'My mouth is dry',
+    sayFil: 'Tuyo ang bibig ko'
+  }, {
+    id: 'pillow',
+    c: 'needs',
+    p: '🛏️',
+    en: 'Pillow',
+    fil: 'Unan',
+    sayEn: 'Fix my pillow',
+    sayFil: 'Ayusin ang unan ko'
+  }, {
+    id: 'tv',
+    at: 'home',
+    c: 'needs',
+    p: '📺',
+    en: 'TV',
+    fil: 'TV',
+    sayEn: 'Turn on the TV',
+    sayFil: 'Buksan mo ang TV'
+  }, {
+    id: 'bath',
+    at: 'home',
+    c: 'needs',
+    p: '🚿',
+    en: 'Bath',
+    fil: 'Ligo',
+    sayEn: 'I want a bath',
+    sayFil: 'Gusto kong maligo'
+  }, {
+    id: 'outside',
+    at: 'home',
+    c: 'needs',
+    p: '🌳',
+    en: 'Outside',
+    fil: 'Sa labas',
+    sayEn: 'Take me outside',
+    sayFil: 'Dalhin mo ako sa labas'
+  }, {
+    id: 'coffee',
+    at: 'home',
+    c: 'needs',
+    p: '☕',
+    en: 'Coffee',
+    fil: 'Kape',
+    sayEn: 'I want coffee',
+    sayFil: 'Gusto ko ng kape'
+  }, {
+    id: 'medicine',
+    c: 'needs',
+    p: '💊',
+    en: 'Medicine',
+    fil: 'Gamot',
+    sayEn: 'My medicine',
+    sayFil: 'Gamot ko'
+  }, {
+    id: 'pray',
+    c: 'faith',
+    p: '🙏',
+    en: 'Pray',
+    fil: 'Magdasal',
+    sayEn: "Let's pray",
+    sayFil: 'Magdasal tayo'
+  }, {
+    id: 'music',
+    c: 'faith',
+    p: '🎵',
+    en: 'Worship music',
+    fil: 'Himno',
+    sayEn: 'Play worship music, please',
+    sayFil: 'Patugtugin mo ang himno'
+  }, {
+    id: 'bible',
+    c: 'faith',
+    p: '📖',
+    en: 'Bible',
+    fil: 'Bibliya',
+    sayEn: 'Read me the Bible, please',
+    sayFil: 'Basahan mo ako ng Bibliya'
+  }, {
+    id: 'quiet',
+    c: 'faith',
+    p: '🤫',
+    en: 'Quiet',
+    fil: 'Tahimik',
+    sayEn: 'I want some quiet, please',
+    sayFil: 'Tahimik muna, please'
+  }, {
+    id: 'pastor',
+    c: 'faith',
+    p: '⛪',
+    en: 'Pastor',
+    fil: 'Pastor',
+    sayEn: 'Call my pastor',
+    sayFil: 'Tawagin mo ang pastor ko'
+  }, {
+    id: 'nurse',
+    at: 'hospital',
+    c: 'ppl',
+    p: '🧑‍⚕️',
+    en: 'Nurse',
+    fil: 'Nars',
+    sayEn: 'Call the nurse',
+    sayFil: 'Tawagin ang nars'
+  }, {
+    id: 'doctor',
+    c: 'ppl',
+    p: '🩺',
+    en: 'Doctor',
+    fil: 'Doktor',
+    sayEn: 'Call the doctor',
+    sayFil: 'Tawagin ang doktor'
+  }, {
+    id: 'family',
+    c: 'ppl',
+    p: '👨‍👩‍👧',
+    en: 'Family',
+    fil: 'Pamilya',
+    sayEn: 'My family',
+    sayFil: 'Pamilya ko'
+  }, {
+    id: 'help',
+    c: 'help',
+    p: '🆘',
+    en: 'Help',
+    fil: 'Tulong',
+    sayEn: 'Help me, please!',
+    sayFil: 'Tulungan mo ako!'
+  }, {
+    id: 'painscale',
+    c: 'go',
+    p: '🌡️',
+    en: 'Pain 0 to 10',
+    fil: 'Gaano kasakit',
+    go: 'pain'
+  }, {
+    id: 'spell',
+    c: 'go',
+    p: '🔤',
+    en: 'Spell it',
+    fil: 'Isulat',
+    go: 'letters'
+  }];
+  var PAIN = [[0, 'No pain', 'Walang sakit'], [1, '', ''], [2, 'Mild', 'Kaunti'], [3, '', ''], [4, '', ''], [5, 'Medium', 'Katamtaman'], [6, '', ''], [7, '', ''], [8, 'Bad', 'Matindi'], [9, '', ''], [10, 'Worst', 'Pinakamatindi']];
+  var PHRASES = ["I want water", "I'm thirsty", "I'm hungry", "I need the toilet", "I'm in pain", "It hurts here", "I'm cold", "I'm hot", "I'm tired", "I want to sleep", "Turn me over", "Sit me up", "Lie me down", "Call the nurse", "Call the doctor", "Where is my family?", "I want to go home", "I love you", "Thank you", "I'm okay", "I'm scared", "Help me", "Not now", "Wait a moment", "Please say that again", "I don't understand", "Turn off the light", "Turn on the TV", "Fix my pillow", "My mouth is dry", "Wipe my face", "I want my phone", "Leave me alone for now", "Stay with me", "What time is it?", "Open the window", "I want to sit outside", "I want to brush my teeth", "I need my medicine", "Please pray for me", "Let's pray together", "Thank you, Lord", "Praise the Lord", "God is good", "Amen", "Play worship music", "Play hymns", "Turn the music down", "Turn the music up", "Read me a Bible verse", "Read me a psalm", "I want to hear a sermon", "Call my pastor", "I want quiet time", "Please be quiet for now", "Sing with me", "My IV hurts", "I need suction", "Raise the bed", "Lower the bed", "When can I go home?", "Is the doctor coming?", "Gusto ko ng tubig", "Nauuhaw ako", "Gutom na ako", "Kailangan kong mag-CR", "Masakit dito", "Nilalamig ako", "Naiinitan ako", "Pagod na ako", "Gusto kong matulog", "Tawagin mo ang nars", "Nasaan ang pamilya ko?", "Gusto ko nang umuwi", "Mahal kita", "Salamat", "Okay lang ako", "Natatakot ako", "Tulungan mo ako", "Mamaya na", "Sandali lang", "Ulitin mo", "Hindi ko maintindihan", "Patayin mo ang ilaw", "Buksan mo ang TV", "Ayusin mo ang unan ko", "Tuyo ang bibig ko", "Punasan mo ang mukha ko", "Dito ka lang", "Anong oras na?", "Gamot ko", "Ipagdasal mo ako", "Magdasal tayo", "Salamat, Panginoon", "Purihin ang Panginoon", "Mabuti ang Diyos", "Patugtugin mo ang himno", "Hinaan mo ang musika", "Lakasan mo ang musika", "Basahan mo ako ng Bibliya", "Tawagin mo ang pastor ko", "Tahimik muna", "Kumanta tayo", "Masakit ang swero ko", "Pa-suction po", "Itaas ang kama", "Ibaba ang kama", "Kailan ako uuwi?", "Darating ba ang doktor?"];
+  var PHOSP = ["Call the nurse", "Is the doctor coming?", "My IV hurts", "I need suction", "Raise the bed", "Lower the bed", "When can I go home?", "I want to go home", "Tawagin mo ang nars", "Darating ba ang doktor?", "Masakit ang swero ko", "Pa-suction po", "Itaas ang kama", "Ibaba ang kama", "Kailan ako uuwi?", "Gusto ko nang umuwi"];
+  var PHOME = ["Turn on the TV", "I want to sit outside", "I want a bath", "I want coffee", "Change the channel", "Call my family", "Buksan mo ang TV", "Gusto kong maligo", "Gusto ko ng kape", "Dalhin mo ako sa labas", "Ilipat mo ang channel"];
+  var LIKELY = {
+    hospital: {
+      en: ["I want water", "Call the nurse", "I'm in pain", "Fix my pillow", "I'm tired"],
+      fil: ["Gusto ko ng tubig", "Tawagin mo ang nars", "Masakit dito", "Ayusin mo ang unan ko", "Pagod na ako"]
+    },
+    home: {
+      en: ["I want water", "I'm hungry", "Turn on the TV", "I want to sleep", "Thank you"],
+      fil: ["Gusto ko ng tubig", "Gutom na ako", "Buksan mo ang TV", "Gusto kong matulog", "Salamat"]
+    }
+  };
+  var MALE = /\b(aaron|arthur|daniel|fred|gordon|grandpa|eddy|reed|rishi|rocko|ralph|junior|albert|alex|tom|thomas|oliver|evan|nathan|lee|david|mark|guy|ryan|george|james|male|man)\b/i;
+  var FEMALE = /\b(samantha|karen|moira|tessa|fiona|victoria|kathy|shelley|sandy|flo|grandma|allison|ava|susan|zoe|nicky|serena|martha|kate|catherine|veena|zira|hazel|aria|jenny|female|woman|siri)\b/i;
+  var ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('');
+  var QW = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+  var TL = /\b(ako|ko|mo|ka|ang|ng|na|sa|si|gusto|ayoko|hindi|oo|po|opo|tubig|masakit|salamat|mahal|kita|nasaan|tawagin|lang|naman|ba|ito|dito|wala|meron|kain|kumain|uwi|umuwi|tulungan|sige|nga|nang|kasi|pa|yung|ano|anong|saan|bakit|kailan)\b/i;
+  var DEF = {
+    labels: 'both',
+    say: 'en',
+    engine: 'device',
+    voice: '',
+    rate: '1',
+    size: '1',
+    kb: 'abc',
+    tapmode: 'speak',
+    sugsay: '0',
+    n: '4',
+    hold: '0',
+    rpad: '0',
+    hand: 'left',
+    about: '',
+    place: 'hospital',
+    voicekind: 'man',
+    cvoice: '',
+    likely: '1'
+  };
+  var S = Object.assign({}, DEF, store.get('settings', {}));
+  delete S.tapsay;
+  if (S.rate === '0.95' || S.rate === '0.8' || S.rate === '1.1') S.rate = {
+    '0.95': '1',
+    '0.8': '0.85',
+    '1.1': '1.15'
+  }[S.rate];
+  var recent = store.get('recent', []),
+    claudeOn = store.get('claudeOn', false);
+  var learn = store.get('learn', null);
+  if (!learn || typeof learn !== 'object') {
+    learn = {};
+    var old = store.get('counts', {});
+    var _loop = function _loop(k) {
+      var t = recent.find(function (r) {
+        return r.toLowerCase() === k;
+      }) || k;
+      learn[k] = {
+        t: t,
+        n: old[k],
+        hospital: old[k],
+        home: 0,
+        tod: [0, 0, 0, 0],
+        last: 0
+      };
+    };
+    for (var k in old) {
+      _loop(k);
+    }
   }
-  scored.sort((a,b)=>b[0]-a[0]);
-  return scored.slice(0,Number(S.n)).map(x=>x[1]);
-}
-function setSugs(list,src){
-  const go=()=>{sugs=list;sugSrc=src;renderSugs()};
-  const quiet=performance.now()-lastTouch;
-  if(src==='ai'&&quiet<900){$('sugs').classList.add('fade');setTimeout(()=>{if(pendingAI===list)go()},900-quiet);pendingAI=list;return}
-  go();
-}
-let pendingAI=null;
-function refreshLocal(){
-  pendingAI=null;seq++;if(ctrl)ctrl.abort();
-  if(frag.trim()){setSugs(localMatch(frag),'local')}
-  else if(question&&question!==answered){
-    setSugs(S.say==='fil'?['Oo','Hindi','Hindi ko alam']:['Yes','No',"I don't know"],'local')
-  }
-  else if(S.likely==='1'){setSugs(likely(),'likely')}
-  else{sugs=[];renderSugs()}
-  schedulePredict();
-}
-let debT=null,ctrl=null,seq=0;
-function schedulePredict(){
-  clearTimeout(debT);
-  if(!sample||!claudeOn)return;
-  if(!frag.trim()&&!(question&&question!==answered))return;
-  debT=setTimeout(predict,550);
-}
-function prompt(){
-  const n=Number(S.n);
-  const lines=["You suggest phrases for a man who had a stroke and cannot speak. He picks what to say on a tablet with his left hand, so every tap is hard work. Guess what he most likely wants to say right now.",
-  S.place==='home'?"He is at home now, recovering, with family around him.":"He is in hospital now, in bed, with nurses and family around him.",
-  `It is ${TODNAME[tod()]} where he is.`,
-  "He speaks Tagalog, English and Taglish. Offer the language that fits the situation. If unsure, give both English and Tagalog options."];
-  if(S.about.trim())lines.push("About him, from his caregiver: "+S.about.trim().slice(0,800));
-  if(question&&question!==answered)lines.push(`His caregiver just asked him: "${question.slice(0,300)}"`);
-  const habits=topLearned(2).slice(0,8);
-  if(habits.length)lines.push("Things he often says here: "+habits.map(r=>`"${r}"`).join("; "));
-  if(recent.length)lines.push("Things he said recently, newest first: "+recent.slice(0,5).map(r=>`"${r}"`).join("; "));
-  const f=frag.trim();
-  if(f){lines.push(`Letters he has tapped so far: "${f}". The letters may be the start of his first word (like "wa" for "water"), the first letter of each word (like "iww" for "I want water"), or the start of a Tagalog word (like "tu" for "tubig"). A space means he started a new word. Every phrase must fit these letters in one of those ways.`)}
-  else lines.push("He has not tapped any letters yet. Suggest short answers to the caregiver's question.");
-  lines.push(`Give at most ${n} phrases, most likely first. Each is 1 to 7 words, said by him in the first person, plain and natural, to his caregiver, family or nurse. No emoji, no explanations, no medical advice.`);
-  lines.push('Reply with only JSON in this form: {"phrases":["...","..."]}');
-  return lines.join("\n\n");
-}
-function predict(){
-  if(!sample)return;
-  if(ctrl)ctrl.abort();ctrl=window.AbortController?new AbortController():null;const my=++seq;
-  note('Claude is thinking…');
-  const opts={cache:true};if(ctrl)opts.signal=ctrl.signal;
-  sample.json(prompt(),opts).then(v=>{
-    if(my!==seq)return;
-    const list=(v&&Array.isArray(v.phrases)?v.phrases:[]).filter(x=>typeof x==='string').map(x=>x.trim()).filter(Boolean).slice(0,Number(S.n));
-    if(list.length)setSugs(list,'ai');
-    note(list.length?'':'No new ideas from Claude. Keep spelling.');
-  }).catch(e=>{
-    if(my!==seq||(e&&e.name==='AbortError'))return;
-    if(e&&e.code==='not_granted'){sample=null;claudeOn=false;note('Claude suggestions are off. Built-in phrases still work.');renderSugs();showClaudeState();return}
-    note(e&&e.code==='rate_limited'?'Claude is busy. Showing built-in phrases.':'Claude did not answer. Showing built-in phrases.');
+  var TODNAME = ['morning', 'afternoon', 'evening', 'night'];
+  var base = '',
+    frag = '',
+    mode = 'words',
+    question = '',
+    spoken = false;
+  var sugs = [],
+    sugSrc = '',
+    answered = '',
+    lastTouch = 0,
+    lastFire = {
+      k: '',
+      t: 0
+    };
+  var sample = null,
+    tts = null,
+    dict = null,
+    sampleChecked = false;
+  var ALT = {
+    breathe: ['😫'],
+    dizzy: ['😵'],
+    hot: ['🔥'],
+    cold: ['❄️'],
+    bedpan: ['🚽'],
+    sit: ['💺'],
+    blanket: ['🛏️'],
+    nurse: ['👩‍⚕️', '🏥'],
+    doctor: ['🏥'],
+    suction: ['💨'],
+    quiet: ['🤐'],
+    idk: ['❓'],
+    stop: ['✋'],
+    sick: ['😷']
+  };
+  var emoCache = {};
+  var tofu = null;
+  var lastSaid = '';
+  var voices = [];
+  var NOVELTY = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|ralph|junior|kathy|deranged|hysterical|princess|bruce|agnes|vicki|victoria|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
+  var pendingAI = null;
+  var debT = null,
+    ctrl = null,
+    seq = 0;
+  var down = null;
+  var MOVE = 10; // px a finger may drift before a touch counts as a scroll, not a tap
+  var scrollers = function scrollers() {
+    return [$('content'), $('sugs'), $('set'), document.scrollingElement].filter(Boolean);
+  };
+  var clearPress = function clearPress() {
+    return document.querySelectorAll('.press').forEach(function (x) {
+      return x.classList.remove('press');
+    });
+  };
+  var cancelTap = function cancelTap() {
+    if (down) {
+      down = null;
+      clearPress();
+    }
+  };
+  document.addEventListener('touchmove', function (e) {
+    var t = e.touches[0];
+    if (down && t && Math.hypot(t.clientX - down.x, t.clientY - down.y) > MOVE) cancelTap();
+  }, {
+    capture: true,
+    passive: true
   });
-}
-function enableClaude(){
-  if(!sample)return;
-  note('Asking to turn on Claude suggestions…');
-  sample.json('Reply with only this JSON: {"ok":true}').then(()=>{claudeOn=true;store.set('claudeOn',true);note('');renderSugs();showClaudeState();schedulePredict()})
-   .catch(e=>{note(e&&e.code==='not_granted'?'Claude suggestions were not allowed. Built-in phrases still work.':'Could not reach Claude just now. Try again in a moment.')});
-}
-function showClaudeState(){
-  $('claudestate').textContent=!sampleChecked?'Checking whether Claude suggestions can run here…':
-    sample?(claudeOn?'Claude suggestions are on.':'Claude suggestions are ready. Tap "Turn on Claude suggestions" above the board once to allow them.'):
-    'Claude suggestions are not available in this view, so built-in phrases are used.';
-}
-
-/* ---------- actions ---------- */
-function fire(b){
-  const a=b.dataset.a,v=b.dataset.v;
-  const key=a+'|'+(v||'');const now=performance.now();
-  if(key===lastFire.k&&now-lastFire.t<500&&a!=='key'&&a!=='back')return;
-  if((a==='key'||a==='back')&&key===lastFire.k&&now-lastFire.t<250)return;
-  lastFire={k:key,t:now};
-  switch(a){
-    case 'word':{const w=WORDS.find(x=>x.id===v);if(!w)return;const t=wordText(w);if(S.tapmode==='speak'){sayOnly(t,S.say,false)}else{addWord(t);if(S.tapmode==='both')speak(t,S.say);refreshLocal()}break}
-    case 'tab':mode=v;renderTabs();if(v==='letters'||v==='words')refreshLocal();break;
-    case 'key':startFresh();frag+=v.toLowerCase();if(frag===' ')frag='';renderMsg();refreshLocal();break;
-    case 'back':case 'del':
-      if(spoken){spoken=false;renderMsg();}
-      if(frag){frag=frag.slice(0,-1)}
-      else if(base){base=base.replace(/\s*\S+\s*$/,'');base=base?base+' ':''}
-      renderMsg();refreshLocal();break;
-    case 'clear':base='';frag='';spoken=false;renderMsg();refreshLocal();break;
-    case 'speak':speakMsg();break;
-    case 'sug':{const t=sugs[Number(v)];if(!t)return;answered=question;
-      if(frag.trim()){startFresh();frag='';addWord(t);sugs=[];renderSugs();note('');if(S.sugsay==='1')speakMsg()}
-      else{sayOnly(t,null,true);refreshLocal()}
-      break}
-    case 'pain':{const n=Number(v);const t=S.say==='fil'?`Ang sakit ko ay ${n} sa 10`:`My pain is ${n} out of 10`;sayOnly(t,S.say,true);break}
-    case 'recent':{const t=recent[Number(v)];if(!t)return;sayOnly(t,null,true);break}
-    case 'show':{const t=full()||lastSaid;if(!t)return;$('bigtxt').textContent=t;$('big').hidden=false;break}
-    case 'closebig':$('big').hidden=true;break;
-    case 'settings':showClaudeState();try{$('dlg').showModal()}catch(_e){$('dlg').setAttribute('open','')}break;
-    case 'closeset':try{$('dlg').close()}catch(_e){$('dlg').removeAttribute('open')}break;
-    case 'clearrecent':recent=[];learn={};store.set('recent',recent);store.set('learn',learn);renderRecent();refreshLocal();break;
-    case 'place':S.place=S.place==='home'?'hospital':'home';save();applySettings();refreshLocal();break;
-    case 'qclear':question='';answered='';$('q').value='';refreshLocal();break;
-    case 'enable':enableClaude();break;
-    case 'mic':toggleMic();break;
-    case 'testvoice':speak('Hello. I would like some water, please. Gusto ko ng tubig.','en');break;
+  document.addEventListener('scroll', cancelTap, {
+    capture: true,
+    passive: true
+  });
+  if (window.PointerEvent) {
+    document.addEventListener('pointerdown', function (e) {
+      return onDown(e.target, e.clientX, e.clientY, e.pointerId);
+    }, true);
+    document.addEventListener('pointermove', function (e) {
+      return onMove(e.clientX, e.clientY, e.pointerId);
+    }, true);
+    document.addEventListener('pointerup', function (e) {
+      return onUp(e.clientX, e.clientY, e.pointerId, e);
+    }, true);
+    document.addEventListener('pointercancel', cancelTap, true);
+  } else {
+    document.addEventListener('touchstart', function (e) {
+      var t = e.changedTouches[0];
+      if (t) onDown(e.target, t.clientX, t.clientY, 't' + t.identifier);
+    }, {
+      capture: true,
+      passive: true
+    });
+    document.addEventListener('touchend', function (e) {
+      var t = e.changedTouches[0];
+      if (t) onUp(t.clientX, t.clientY, 't' + t.identifier, e);
+    }, {
+      capture: true,
+      passive: false
+    });
+    document.addEventListener('touchcancel', cancelTap, true);
+    document.addEventListener('mousedown', function (e) {
+      if (performance.now() - lastTouch > 800) onDown(e.target, e.clientX, e.clientY, 'm');
+    }, true);
+    document.addEventListener('mouseup', function (e) {
+      if (down && down.id === 'm') onUp(e.clientX, e.clientY, 'm', e);
+    }, true);
   }
-}
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-a]');
+    if (b && e.detail === 0) fire(b);
+  });
+  document.addEventListener('contextmenu', function (e) {
+    if (e.target.closest('[data-a]')) e.preventDefault();
+  });
 
-let down=null;
-const MOVE=10; // px a finger may drift before a touch counts as a scroll, not a tap
-const scrollers=()=>[$('content'),$('sugs'),$('set'),document.scrollingElement].filter(Boolean);
-const clearPress=()=>document.querySelectorAll('.press').forEach(x=>x.classList.remove('press'));
-const cancelTap=()=>{if(down){down=null;clearPress()}};
-function onDown(target,x,y,id){
-  lastTouch=performance.now();
-  const b=target&&target.closest?target.closest('[data-a]'):null;if(!b){down=null;return}
-  down={b,t:performance.now(),x,y,id,sc:scrollers().map(el=>el.scrollTop+','+el.scrollLeft)};
-  b.classList.add('press');
-}
-function onMove(x,y,id){if(down&&id===down.id&&Math.hypot(x-down.x,y-down.y)>MOVE)cancelTap()}
-function onUp(x,y,id,ev){
-  const d=down;down=null;clearPress();if(!d||id!==d.id)return;
-  if(Math.hypot(x-d.x,y-d.y)>MOVE)return;
-  if(scrollers().some((el,i)=>el.scrollTop+','+el.scrollLeft!==d.sc[i]))return;
-  const under=document.elementFromPoint(x,y);
-  if(!under||!under.closest||under.closest('[data-a]')!==d.b)return;
-  if(Number(S.hold)&&performance.now()-d.t<Number(S.hold))return;
-  if(ev&&ev.cancelable)ev.preventDefault();fire(d.b);
-}
-document.addEventListener('touchmove',e=>{const t=e.touches[0];if(down&&t&&Math.hypot(t.clientX-down.x,t.clientY-down.y)>MOVE)cancelTap()},{capture:true,passive:true});
-document.addEventListener('scroll',cancelTap,{capture:true,passive:true});
-if(window.PointerEvent){
-  document.addEventListener('pointerdown',e=>onDown(e.target,e.clientX,e.clientY,e.pointerId),true);
-  document.addEventListener('pointermove',e=>onMove(e.clientX,e.clientY,e.pointerId),true);
-  document.addEventListener('pointerup',e=>onUp(e.clientX,e.clientY,e.pointerId,e),true);
-  document.addEventListener('pointercancel',cancelTap,true);
-}else{
-  document.addEventListener('touchstart',e=>{const t=e.changedTouches[0];if(t)onDown(e.target,t.clientX,t.clientY,'t'+t.identifier)},{capture:true,passive:true});
-  document.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(t)onUp(t.clientX,t.clientY,'t'+t.identifier,e)},{capture:true,passive:false});
-  document.addEventListener('touchcancel',cancelTap,true);
-  document.addEventListener('mousedown',e=>{if(performance.now()-lastTouch>800)onDown(e.target,e.clientX,e.clientY,'m')},true);
-  document.addEventListener('mouseup',e=>{if(down&&down.id==='m')onUp(e.clientX,e.clientY,'m',e)},true);
-}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&e.detail===0)fire(b)});
-document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-a]'))e.preventDefault()});
+  /* caregiver question */
+  var qT = null;
+  $('q').addEventListener('input', function (e) {
+    question = e.target.value.trim();
+    clearTimeout(qT);
+    qT = setTimeout(refreshLocal, 900);
+  });
+  $('q').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      question = e.target.value.trim();
+      clearTimeout(qT);
+      refreshLocal();
+      e.target.blur();
+    }
+  });
 
-/* caregiver question */
-let qT=null;
-$('q').addEventListener('input',e=>{question=e.target.value.trim();clearTimeout(qT);qT=setTimeout(refreshLocal,900)});
-$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();question=e.target.value.trim();clearTimeout(qT);refreshLocal();e.target.blur()}});
-
-/* dictation for the caregiver */
-let listening=false;
-function toggleMic(){
-  if(!dict)return;
-  if(listening){dict.stop().catch(()=>{});return}
-  $('q').value='';question='';
-  dict.start().catch(err=>{if(err&&err.code==='not_granted'){$('mic').hidden=true}});
-}
-
-/* settings */
-for(const k of Object.keys(DEF)){
-  const e=$('s-'+k);if(!e)continue;
-  e.addEventListener(k==='about'?'input':'change',()=>{S[k]=e.value;save();if(k!=='about')applySettings();if(k==='say'||k==='place'||k==='likely'||k==='n')refreshLocal()});
-}
-(function(){const m=matchMedia('(min-width:700px)');if(m.addEventListener)m.addEventListener('change',renderKeys);else if(m.addListener)m.addListener(renderKeys)})();
-
-/* ---------- boot ---------- */
-function oldSafariFixes(){
-  document.querySelectorAll('.tab .emo').forEach(el=>{if(!emojiOK(el.textContent))el.style.display='none'});
-  try{const f=document.createElement('div');f.style.display='flex';f.style.flexDirection='column';f.style.rowGap='1px';
-    f.appendChild(document.createElement('div'));f.appendChild(document.createElement('div'));document.body.appendChild(f);
-    const gapOK=f.scrollHeight===1;f.parentNode.removeChild(f);if(!gapOK)document.documentElement.classList.add('nogap')}catch(_e){}
-}
-function start(d){
-  safe('checks',oldSafariFixes);
-  d=d||{};
-  if(typeof d.base==='string')base=d.base;
-  if(typeof d.frag==='string')frag=d.frag;
-  if(['words','letters','pain','recent'].includes(d.mode))mode=d.mode;
-  if(typeof d.question==='string'){question=d.question;$('q').value=d.question}
-  spoken=!!d.spoken;
-  applySettings();safe('tabs',renderTabs);safe('message',renderMsg);safe('recent',renderRecent);safe('suggestions',refreshLocal);
-  safe('boot',()=>{const b=$('boot');if(b&&b.parentNode)b.parentNode.removeChild(b)});
-  try{if(window.claude&&window.claude.hot)window.claude.hot.snapshot(snapshot)}catch(_e){}
-}
-try{if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}}catch(_e){}
-addEventListener('offline',()=>note('No internet right now. Pictures, pain scale and built-in and learned phrases still work.'));
-addEventListener('online',()=>note(''));
-if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_e){}}
-const H=window.claude&&window.claude.hot;
-const go=d=>{try{start(d)}catch(e){safe('start',()=>{throw e});safe('pictures',renderWords)}};
-if(H&&H.ready)H.ready(go);else go((H&&H.data)||{});
-
-if(window.claude&&window.claude.use){
-  claude.use('sample').then(s=>{sample=s;sampleChecked=true;showClaudeState();renderSugs();schedulePredict()}).catch(()=>{sampleChecked=true;showClaudeState()});
-  claude.use('tts').then(t=>{tts=t}).catch(()=>{});
-  claude.use('dictation').then(x=>{
-    dict=x;if(!x)return;$('mic').hidden=false;
-    x.onPartial(({text})=>{$('q').value=text});
-    x.onFinal(({text})=>{const q=$('q');q.value=text;question=text.trim();refreshLocal()});
-    x.onState(({state})=>{listening=state==='listening';$('mic').textContent=listening?'Stop':'Mic'});
-  }).catch(()=>{});
-}else{sampleChecked=true;showClaudeState()}
+  /* dictation for the caregiver */
+  var listening = false;
+  var _loop3 = function _loop3() {
+    var k = _Object$keys2[_i2];
+    var e = $('s-' + k);
+    if (!e) return 1; // continue
+    e.addEventListener(k === 'about' ? 'input' : 'change', function () {
+      S[k] = e.value;
+      save();
+      if (k !== 'about') applySettings();
+      if (k === 'say' || k === 'place' || k === 'likely' || k === 'n') refreshLocal();
+    });
+  };
+  for (var _i2 = 0, _Object$keys2 = Object.keys(DEF); _i2 < _Object$keys2.length; _i2++) {
+    if (_loop3()) continue;
+  }
+  (function () {
+    var m = matchMedia('(min-width:700px)');
+    if (m.addEventListener) m.addEventListener('change', renderKeys);else if (m.addListener) m.addListener(renderKeys);
+  })();
+  try {
+    if (window.speechSynthesis) {
+      loadVoices();
+      speechSynthesis.onvoiceschanged = loadVoices;
+    }
+  } catch (_e) {}
+  addEventListener('offline', function () {
+    return note('No internet right now. Pictures, pain scale and built-in and learned phrases still work.');
+  });
+  addEventListener('online', function () {
+    return note('');
+  });
+  if (!window.claude && 'serviceWorker' in navigator && location.protocol === 'https:') {
+    try {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    } catch (_e) {}
+  }
+  var H = window.claude && window.claude.hot;
+  var go = function go(d) {
+    try {
+      start(d);
+    } catch (e) {
+      safe('start', function () {
+        throw e;
+      });
+      safe('pictures', renderWords);
+    }
+  };
+  if (H && H.ready) H.ready(go);else go(H && H.data || {});
+  if (window.claude && window.claude.use) {
+    claude.use('sample').then(function (s) {
+      sample = s;
+      sampleChecked = true;
+      showClaudeState();
+      renderSugs();
+      schedulePredict();
+    }).catch(function () {
+      sampleChecked = true;
+      showClaudeState();
+    });
+    claude.use('tts').then(function (t) {
+      tts = t;
+    }).catch(function () {});
+    claude.use('dictation').then(function (x) {
+      dict = x;
+      if (!x) return;
+      $('mic').hidden = false;
+      x.onPartial(function (_ref3) {
+        var text = _ref3.text;
+        $('q').value = text;
+      });
+      x.onFinal(function (_ref4) {
+        var text = _ref4.text;
+        var q = $('q');
+        q.value = text;
+        question = text.trim();
+        refreshLocal();
+      });
+      x.onState(function (_ref5) {
+        var state = _ref5.state;
+        listening = state === 'listening';
+        $('mic').textContent = listening ? 'Stop' : 'Mic';
+      });
+    }).catch(function () {});
+  } else {
+    sampleChecked = true;
+    showClaudeState();
+  }
 }
 </script>
 </body>

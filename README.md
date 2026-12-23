@@ -17,3 +17,4 @@ Settings, notes typed in Settings, recent messages and what the board learns are
 - `index.html`: the whole board
 - `sw.js`: keeps a copy on the device for offline use
 - `manifest.json`, `icon-*.png`: home screen app details
+- `src/index.html`: the readable source. `index.html` is built from it with `tools/build.js` (Babel), so the board also runs in older Safari. Edit the source, then rebuild: `node tools/build.js src/index.html index.html` (needs `@babel/core` and `@babel/preset-env`), and change the cache name in `sw.js`.
