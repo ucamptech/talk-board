@@ -93,6 +93,23 @@ body.mirror #main{padding-right:0;padding-left:var(--rpad)}
 .rec{min-height:64px;padding:8px 18px;font-size:calc(22px*var(--s));font-weight:700;text-align:start;background:var(--bg);max-width:100%}
 .empty{color:var(--mute);font-size:18px}
 
+#rc{position:fixed;top:0;right:0;bottom:0;left:0;z-index:25;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 20px 28px}
+#rc[hidden]{display:none}
+#rcbody{max-width:900px}
+#rc h2{font-size:26px;margin:0 0 8px}
+.rcpart{font-size:16px;color:var(--mute);font-weight:700;margin:0 0 6px}
+.rcword{font-size:calc(66px*var(--s));font-weight:700;margin:14px 0 22px;line-height:1.1}
+.rcq{font-size:calc(42px*var(--s));font-weight:700;margin:14px 0 22px;line-height:1.15}
+.rcrow{display:flex;flex-wrap:wrap;align-items:center}
+.rcopt{width:calc(150px*var(--s));height:calc(150px*var(--s));font-size:calc(78px*var(--s));margin:0 14px 14px 0;background:var(--panel)}
+.rcbig{min-height:calc(88px*var(--s));min-width:calc(160px*var(--s));font-size:calc(26px*var(--s));font-weight:700;margin:0 14px 14px 0;padding:0 22px;background:var(--bg)}
+.rcbig.on,.rcbig[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rcbig.go{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rcsmall{font-size:17px;color:var(--mute);margin:8px 0 14px;max-width:640px}
+.rcres{font-size:20px;margin:10px 0 16px;padding-left:22px}
+.rcres li{margin:6px 0}
+.rcsum{font-size:20px;font-weight:700;margin:12px 0;max-width:700px}
+.rcpast{font-size:16px;color:var(--mute);padding-left:22px}
 #big{position:fixed;top:0;right:0;bottom:0;left:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:6vw;z-index:20;border:0;border-radius:0;font-size:9vw;font-size:clamp(40px,9vw,120px);font-weight:700;line-height:1.1;text-align:center;word-wrap:break-word;overflow-wrap:anywhere}
 #big[hidden]{display:none}
 #big small{position:absolute;bottom:20px;left:0;right:0;font-size:16px;font-weight:400;color:var(--mute)}
@@ -187,7 +204,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       var b=document.getElementById('err');
       if(!b){b=document.createElement('button');b.id='err';b.type='button';b.onclick=function(){b.style.display='none'};(document.body||document.documentElement).appendChild(b)}
       b.style.display='block';
-      b.textContent='Something went wrong on this iPad (version 2026-12-23d): '+seen.join(' | ')+'. Tap to hide.';
+      b.textContent='Something went wrong on this iPad (version 2026-12-26a): '+seen.join(' | ')+'. Tap to hide.';
     }catch(e){}
   }
   window.__tbErr=show;
@@ -196,7 +213,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </script>
 </head>
 <body>
-<div id="boot">Loading the board…<br><small>If this message stays, the board could not start on this iPad (version 2026-12-23d).</small></div>
+<div id="boot">Loading the board…<br><small>If this message stays, the board could not start on this iPad (version 2026-12-26a).</small></div>
 <nav id="rail" aria-label="Board controls">
   <div class="grp" id="tabs">
     <button class="tab" data-a="tab" data-v="words" aria-pressed="true"><span class="emo" aria-hidden="true">🖼️</span>Words</button>
@@ -236,11 +253,13 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   </div>
 </main>
 
+<div id="rc" hidden><div id="rcbody"></div></div>
 <button id="big" data-a="closebig" hidden><span id="bigtxt"></span><small>Tap anywhere to go back</small></button>
 
 <dialog id="dlg">
   <div id="set">
     <div class="row"><h2>Settings</h2><button id="done" data-a="closeset">Done</button></div>
+    <div class="row"><button class="small" data-a="rcopen">Start a reading check</button><span style="color:var(--mute);font-size:15px;flex:1;min-width:200px">A few minutes, for family to see how well he reads right now.</span></div>
     <label>Labels on the buttons
       <select id="s-labels"><option value="both">English and Filipino</option><option value="en">English only</option><option value="fil">Filipino only</option></select></label>
     <label>Speak picture words in
@@ -288,7 +307,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <textarea id="s-about" placeholder="For example: speaks Tagalog at home, likes coffee in the morning, names of family members, favorite TV show"></textarea>
       <span>Claude makes the suggestions from the letters he taps, your question, his recent messages and these notes. Settings and recent messages stay in this browser.</span></label>
     <p id="claudestate"></p>
-    <p>Version 2026-12-23d</p>
+    <p>Version 2026-12-26a</p>
     <div class="row"><button class="small" data-a="clearrecent">Forget recent messages and what it learned</button></div>
   </div>
 </dialog>
@@ -867,6 +886,175 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   var showClaudeState = function showClaudeState() {
     $('claudestate').textContent = !sampleChecked ? 'Checking whether Claude suggestions can run here…' : sample ? claudeOn ? 'Claude suggestions are on.' : 'Claude suggestions are ready. Tap "Turn on Claude suggestions" above the board once to allow them.' : 'Claude suggestions are not available in this view, so built-in phrases are used.';
   };
+  /* ---------- reading check ---------- */
+  var shuffle = function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i];
+      a[i] = a[j];
+      a[j] = t;
+    }
+    return a;
+  };
+  var rcItem = function rcItem() {
+    return rc && rc.step === 'item' && !rc.wait ? rc.items[rc.i] : null;
+  };
+  var rcT = function rcT(pair) {
+    return rc.lang === 'fil' ? pair[1] : pair[0];
+  };
+  var rcOpen = function rcOpen() {
+    rc = {
+      step: 'start',
+      lang: S.say === 'fil' ? 'fil' : 'en'
+    };
+    try {
+      $('dlg').close();
+    } catch (_e) {
+      $('dlg').removeAttribute('open');
+    }
+    $('rc').hidden = false;
+    $('rc').scrollTop = 0;
+    rcRender();
+  };
+  var rcStart = function rcStart() {
+    var pool = RC_WORDS.filter(function (w) {
+      return emojiOK(w[0]);
+    });
+    var items = [];
+    shuffle(pool).slice(0, 6).forEach(function (w) {
+      var opts = shuffle([w].concat(shuffle(pool.filter(function (x) {
+        return x !== w;
+      })).slice(0, 2)));
+      items.push({
+        k: 'word',
+        w: w,
+        opts: opts,
+        pos: opts.indexOf(w)
+      });
+    });
+    shuffle(RC_YN).slice(0, 5).forEach(function (q) {
+      return items.push({
+        k: 'yn',
+        q: q
+      });
+    });
+    shuffle(RC_DO).slice(0, 4).forEach(function (c) {
+      return items.push({
+        k: 'do',
+        c: c
+      });
+    });
+    rc.items = items;
+    rc.i = 0;
+    rc.res = [];
+    rc.step = 'item';
+    rc.wait = false;
+    rcRender();
+  };
+  var rcAnswer = function rcAnswer(r) {
+    if (!rc || rc.wait) return;
+    rc.res.push(r);
+    rc.i++;
+    if (rc.i >= rc.items.length) {
+      rcFinish();
+      return;
+    }
+    rc.wait = true;
+    $('rcbody').innerHTML = '<p class="rcsmall">Next one…</p>';
+    setTimeout(function () {
+      if (rc) {
+        rc.wait = false;
+        rcRender();
+      }
+    }, 700);
+  };
+  var rcScore = function rcScore(k) {
+    var r = rc.res.filter(function (x) {
+        return x.k === k;
+      }),
+      done = r.filter(function (x) {
+        return !x.skip;
+      });
+    var got = done.reduce(function (n, x) {
+      return n + (k === 'do' ? x.score : x.ok ? 1 : 0);
+    }, 0);
+    return {
+      got: got,
+      of: done.length,
+      skipped: r.length - done.length
+    };
+  };
+  var rcFinish = function rcFinish() {
+    var w = rcScore('word'),
+      q = rcScore('yn'),
+      i = rcScore('do');
+    var wrongRight = rc.res.filter(function (x) {
+      return x.k === 'word' && !x.skip && !x.ok && x.pos === 2;
+    }).length;
+    var wrongOther = rc.res.filter(function (x) {
+      return x.k === 'word' && !x.skip && !x.ok && x.pos !== 2;
+    }).length;
+    var rec = {
+      d: new Date().toLocaleDateString(),
+      lang: rc.lang,
+      w: w,
+      q: q,
+      i: i,
+      right: wrongRight >= 2 && wrongRight > wrongOther
+    };
+    var past = store.get('readcheck', []);
+    past.unshift(rec);
+    store.set('readcheck', past.slice(0, 20));
+    rc.step = 'done';
+    rc.last = rec;
+    rcRender();
+  };
+  var frac = function frac(x) {
+    return x.of ? x.got / x.of : null;
+  };
+  var line = function line(name, x) {
+    return "<li>" + name + ": " + x.got + " of " + x.of + (x.skipped ? " (" + x.skipped + " skipped)" : '') + "</li>";
+  };
+  var rcSummary = function rcSummary(r) {
+    var a = r.w.got + r.q.got,
+      b = r.w.of + r.q.of;
+    if (!b) return 'Nothing was answered, so there is no result this time. You can try again another day.';
+    var f = a / b;
+    if (f >= .8) return 'He read most of these. Spelling with letters and picking suggested phrases should suit him.';
+    if (f >= .5) return 'He read some of these. Keep using the picture buttons with words, and try the short suggested phrases.';
+    return 'Reading looks hard for him right now. The picture buttons will suit him best for now.';
+  };
+  var rcRender = function rcRender() {
+    var b = $('rcbody');
+    if (!rc) return;
+    var L = rc.lang === 'fil' ? 'Filipino' : 'English';
+    if (rc.step === 'start') {
+      var past = store.get('readcheck', []);
+      b.innerHTML = "<h2>Reading check</h2>\n      <p class=\"rcsmall\">This takes a few minutes. Sit beside him, let him take his time, and don't read the words out loud. The board stays silent during the check.</p>\n      <p class=\"rcsmall\">There are three parts: matching a word to its picture, answering written yes or no questions, and doing what a short note says.</p>\n      <p class=\"rcpart\">Read in</p>\n      <div class=\"rcrow\"><button class=\"rcbig\" data-a=\"rclang\" data-v=\"en\" aria-pressed=\"" + (rc.lang === 'en') + "\">English</button><button class=\"rcbig\" data-a=\"rclang\" data-v=\"fil\" aria-pressed=\"" + (rc.lang === 'fil') + "\">Filipino</button></div>\n      <div class=\"rcrow\"><button class=\"rcbig go\" data-a=\"rcstart\">Start</button><button class=\"rcbig\" data-a=\"rcclose\">Close</button></div>\n      " + (past.length ? "<p class=\"rcpart\">Earlier checks</p><ul class=\"rcpast\">" + past.slice(0, 5).map(function (r) {
+        return "<li>" + esc(r.d) + " (" + (r.lang === 'fil' ? 'Filipino' : 'English') + "): words " + r.w.got + " of " + r.w.of + ", questions " + r.q.got + " of " + r.q.of + ", instructions " + r.i.got + " of " + r.i.of + "</li>";
+      }).join('') + "</ul>" : '');
+      return;
+    }
+    if (rc.step === 'done') {
+      var r = rc.last;
+      b.innerHTML = "<h2>Reading check results</h2>\n      <ul class=\"rcres\">" + line('Words to pictures', r.w) + line('Yes or no questions', r.q) + line('Written instructions', r.i) + "</ul>\n      <p class=\"rcsum\">" + esc(rcSummary(r)) + "</p>\n      " + (r.right ? '<p class="rcsmall">He missed more pictures when the right answer was on the right side. That can happen when vision on the right is weaker, so it is worth mentioning to his doctor or speech therapist.</p>' : '') + "\n      <p class=\"rcsmall\">This is a quick home check in " + L + ", not a medical test. Tiredness can change the result, so trying again on another day helps. His speech therapist can test his reading properly, and these results are saved under Earlier checks to show them.</p>\n      <div class=\"rcrow\"><button class=\"rcbig\" data-a=\"rcopen\">Check again</button><button class=\"rcbig go\" data-a=\"rcclose\">Back to the board</button></div>";
+      return;
+    }
+    var it = rc.items[rc.i],
+      n = rc.i + 1,
+      tot = rc.items.length;
+    if (it.k === 'word') {
+      b.innerHTML = "<p class=\"rcpart\">Part 1 of 3 \xB7 " + n + " of " + tot + "</p>\n      <p class=\"rcsmall\">Ask him to point to or tap the picture that matches the word.</p>\n      <div class=\"rcword\">" + esc(rcT([it.w[1], it.w[2]])) + "</div>\n      <div class=\"rcrow\">" + it.opts.map(function (o, j) {
+        return "<button class=\"rcopt\" data-a=\"rcpick\" data-v=\"" + j + "\" aria-label=\"Picture " + (j + 1) + "\"><span class=\"emo\">" + o[0] + "</span></button>";
+      }).join('') + "</div>\n      <button class=\"small\" data-a=\"rcskip\">Skip</button>";
+    } else if (it.k === 'yn') {
+      b.innerHTML = "<p class=\"rcpart\">Part 2 of 3 \xB7 " + n + " of " + tot + "</p>\n      <p class=\"rcsmall\">Ask him to read the question and answer. If he nods or shakes his head, tap his answer for him.</p>\n      <div class=\"rcq\">" + esc(rcT(it.q)) + "</div>\n      <div class=\"rcrow\"><button class=\"rcbig\" data-a=\"rcyn\" data-v=\"1\"><span class=\"emo\">\uD83D\uDC4D</span> " + (rc.lang === 'fil' ? 'Oo' : 'Yes') + "</button><button class=\"rcbig\" data-a=\"rcyn\" data-v=\"0\"><span class=\"emo\">\uD83D\uDC4E</span> " + (rc.lang === 'fil' ? 'Hindi' : 'No') + "</button></div>\n      <button class=\"small\" data-a=\"rcskip\">Skip</button>";
+    } else {
+      b.innerHTML = "<p class=\"rcpart\">Part 3 of 3 \xB7 " + n + " of " + tot + "</p>\n      <p class=\"rcsmall\">Show him the note and give him a few seconds. Don't show him what to do. Then tap what he did.</p>\n      <div class=\"rcq\">" + esc(rcT(it.c)) + "</div>\n      <div class=\"rcrow\"><button class=\"rcbig\" data-a=\"rcmark\" data-v=\"2\">He did it</button><button class=\"rcbig\" data-a=\"rcmark\" data-v=\"1\">Partly</button><button class=\"rcbig\" data-a=\"rcmark\" data-v=\"0\">He didn't</button></div>\n      <button class=\"small\" data-a=\"rcskip\">Skip</button>";
+    }
+    $('rc').scrollTop = 0;
+  };
   /* ---------- actions ---------- */
   var fire = function fire(b) {
     var a = b.dataset.a,
@@ -1017,6 +1205,59 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         break;
       case 'mic':
         toggleMic();
+        break;
+      case 'rcopen':
+        rcOpen();
+        break;
+      case 'rclang':
+        if (rc) {
+          rc.lang = v === 'fil' ? 'fil' : 'en';
+          rcRender();
+        }
+        break;
+      case 'rcstart':
+        if (rc) rcStart();
+        break;
+      case 'rcpick':
+        {
+          var it = rcItem();
+          if (it && it.k === 'word') rcAnswer({
+            k: 'word',
+            ok: Number(v) === it.pos,
+            pos: it.pos
+          });
+          break;
+        }
+      case 'rcyn':
+        {
+          var _it = rcItem();
+          if (_it && _it.k === 'yn') rcAnswer({
+            k: 'yn',
+            ok: v === '1' === _it.q[2]
+          });
+          break;
+        }
+      case 'rcmark':
+        {
+          var _it2 = rcItem();
+          if (_it2 && _it2.k === 'do') rcAnswer({
+            k: 'do',
+            score: Number(v) / 2
+          });
+          break;
+        }
+      case 'rcskip':
+        {
+          var _it3 = rcItem();
+          if (_it3) rcAnswer({
+            k: _it3.k,
+            skip: true
+          });
+          break;
+        }
+      case 'rcclose':
+        $('rc').hidden = true;
+        rc = null;
         break;
       case 'testvoice':
         speak('Hello. I would like some water, please. Gusto ko ng tubig.', 'en');
@@ -1600,10 +1841,14 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   var debT = null,
     ctrl = null,
     seq = 0;
+  var RC_WORDS = [['💧', 'Water', 'Tubig'], ['📱', 'Phone', 'Cellphone'], ['📖', 'Book', 'Aklat'], ['🐶', 'Dog', 'Aso'], ['🏠', 'House', 'Bahay'], ['☀️', 'Sun', 'Araw'], ['🚗', 'Car', 'Kotse'], ['🐟', 'Fish', 'Isda'], ['🍎', 'Apple', 'Mansanas'], ['🍞', 'Bread', 'Tinapay'], ['🔑', 'Key', 'Susi'], ['👟', 'Shoe', 'Sapatos']];
+  var RC_YN = [["Is water wet?", "Basa ba ang tubig?", true], ["Can a dog fly?", "Lumilipad ba ang aso?", false], ["Is the sun hot?", "Mainit ba ang araw?", true], ["Is ice hot?", "Mainit ba ang yelo?", false], ["Do fish swim?", "Lumalangoy ba ang isda?", true], ["Is a car an animal?", "Hayop ba ang kotse?", false]];
+  var RC_DO = [["Touch your nose", "Hawakan mo ang ilong mo"], ["Close your eyes", "Pumikit ka"], ["Raise your left hand", "Itaas mo ang kaliwang kamay mo"], ["Point to the door", "Ituro mo ang pinto"], ["Smile", "Ngumiti ka"]];
+  var rc = null;
   var down = null;
   var MOVE = 10; // px a finger may drift before a touch counts as a scroll, not a tap
   var scrollers = function scrollers() {
-    return [$('content'), $('sugs'), $('set'), document.scrollingElement].filter(Boolean);
+    return [$('content'), $('sugs'), $('set'), $('rc'), document.scrollingElement].filter(Boolean);
   };
   var clearPress = function clearPress() {
     return document.querySelectorAll('.press').forEach(function (x) {
