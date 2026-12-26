@@ -172,6 +172,39 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 @media (prefers-reduced-motion:reduce){#speak.on{animation:none;outline:4px solid var(--ink)}.sug{transition:none}}
 #err{display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#b00020;color:#fff;font:15px/1.35 system-ui,-apple-system,sans-serif;padding:10px 14px;border:0;border-radius:0;text-align:left;width:100%;word-wrap:break-word}
 #boot{position:fixed;left:0;right:0;top:40%;z-index:40;text-align:center;font:18px/1.4 system-ui,-apple-system,sans-serif;color:#55595f;padding:0 20px}
+.pm .pmcard{display:flex;flex-direction:column;align-items:flex-start;margin:4px 0 6px}
+.pm .pmpic{font-size:calc(120px*var(--s));line-height:1.1;margin:4px 0 8px}
+.pm .pmphoto{width:calc(240px*var(--s));height:calc(240px*var(--s));object-fit:cover;border-radius:18px;margin:4px 0 8px}
+.pm .pmthumb{width:64px;height:64px;object-fit:cover;border-radius:10px;margin:0 12px 0 0}
+.pm .pmemo{font-size:40px;line-height:1;margin:0 12px 0 0;min-width:48px;text-align:center}
+.pm .pmnone{color:#55595f;color:var(--mute)}
+.pm .pmhint{font-size:calc(34px*var(--s));font-weight:700;margin:8px 0 14px;line-height:1.2}
+.pm .pmtip{font-size:19px;color:inherit;max-width:720px}
+.pm .pmok{background:#c4efcc;background:var(--yes);border-color:#2f8a43}
+.pm .pmon{background:#111111;background:var(--ink);color:#ffffff;color:var(--bg)}
+.pm .pmstat{font-size:19px;font-weight:700;margin:6px 0 12px}
+.pm .pmbox{border:2px solid #1747c9;border:2px solid var(--accent);border-radius:14px;padding:10px 14px;margin:0 0 16px;max-width:760px;font-size:19px}
+.pm .pmlist{list-style:none;padding:0;margin:8px 0 16px;max-width:820px}
+.pm .pmrow{display:flex;align-items:center;flex-wrap:wrap;border-bottom:1px solid #d4d7dc;border-bottom:1px solid var(--line);padding:8px 0}
+.pm .pmname{flex:1;min-width:200px;font-size:19px;margin-right:8px}
+.pm .pmrow .small,.pm .rcrow .small{margin:4px 8px 4px 0}
+.pm .pmsym{font-size:22px;letter-spacing:2px}
+.pm .pmset{margin:4px 0 12px}
+.pm .pmsel{display:inline-block;margin:0 18px 10px 0;font-size:17px}
+.pm .pmsel select{min-height:44px;font-size:17px;margin-left:4px}
+.pm .pmform{display:block;max-width:640px}
+.pm .pmform label,.pm label.pmform{display:block;margin:10px 0;font-size:17px}
+.pm .pmform input[type=text],.pm textarea{display:block;width:100%;box-sizing:border-box;min-height:44px;font-size:18px;padding:6px 10px;margin-top:4px;border-radius:10px;border:2px solid #d4d7dc;border:2px solid var(--line);background:#fff;background:var(--bg);color:inherit}
+.pm .pmform input[type=file]{display:block;margin-top:6px;font-size:16px}
+.pm .pmpick{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:120px;min-height:110px;margin:0 10px 10px 0;padding:6px;text-align:center}
+.pm .pmpick .pmemo{margin:0 0 4px}
+.pm .pmpick i{font-style:normal;font-size:14px}
+.pm .pmfoot{margin-top:18px}
+.pm .pmguide h3{font-size:21px;margin:20px 0 6px}
+.pm .pmguide p,.pm .pmguide li{font-size:18px;max-width:740px}
+.pm .pmguide ol,.pm .pmguide ul{padding-left:24px}
+.pm .pmguide .pmlist{padding-left:0}
+.pm .pmwarn{border:3px solid #d7261b;border-radius:14px;padding:4px 16px;margin:18px 0;max-width:740px}
 </style>
 <script>
 (function(){
@@ -198,7 +231,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       var b=document.getElementById('err');
       if(!b){b=document.createElement('button');b.id='err';b.type='button';b.onclick=function(){b.style.display='none'};(document.body||document.documentElement).appendChild(b)}
       b.style.display='block';
-      b.textContent='Something went wrong on this iPad (version 2026-12-26b): '+seen.join(' | ')+'. Tap to hide.';
+      b.textContent='Something went wrong on this iPad (version 2026-12-26c): '+seen.join(' | ')+'. Tap to hide.';
     }catch(e){}
   }
   window.__tbErr=show;
@@ -207,7 +240,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </script>
 </head>
 <body>
-<div id="boot">Loading the board…<br><small>If this message stays, the board could not start on this iPad (version 2026-12-26b).</small></div>
+<div id="boot">Loading the board…<br><small>If this message stays, the board could not start on this iPad (version 2026-12-26c).</small></div>
 <nav id="rail" aria-label="Board controls">
   <div class="grp" id="tabs">
     <button class="tab" data-a="tab" data-v="words" aria-pressed="true"><span class="emo" aria-hidden="true">🖼️</span>Words</button>
@@ -229,6 +262,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <button class="small" id="mic" data-a="mic" hidden aria-label="Say your question">Mic</button>
     <button class="small" data-a="qclear" aria-label="Clear your question">✕</button>
     <button class="small" id="placebtn" data-a="place" aria-label="Where he is now. Tap to change">Hospital</button>
+    <button class="small" data-a="pmopen">Practice</button>
     <button class="small" data-a="settings">Settings</button>
   </div>
   <div id="msgrow">
@@ -254,6 +288,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div id="set">
     <div class="row"><h2>Settings</h2><button id="done" data-a="closeset">Done</button></div>
     <div class="row"><button class="small" data-a="rcopen">Start a reading check</button><span style="color:var(--mute);font-size:15px;flex:1;min-width:200px">A few minutes, for family to see how well he reads right now.</span></div>
+    <div class="row"><button class="small" data-a="pmopen">Open speech practice</button><span style="color:var(--mute);font-size:15px;flex:1;min-width:200px">Daily word and phrase practice, run by family, with a guide and progress.</span></div>
     <label>Labels on the buttons
       <select id="s-labels"><option value="both">English and Filipino</option><option value="en">English only</option><option value="fil">Filipino only</option></select></label>
     <label>Speak picture words in
@@ -301,11 +336,498 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <textarea id="s-about" placeholder="For example: speaks Tagalog at home, likes coffee in the morning, names of family members, favorite TV show"></textarea>
       <span>Claude makes the suggestions from the letters he taps, your question, his recent messages and these notes. Settings and recent messages stay in this browser.</span></label>
     <p id="claudestate"></p>
-    <p>Version 2026-12-26b</p>
+    <p>Version 2026-12-26c</p>
     <div class="row"><button class="small" data-a="clearrecent">Forget recent messages and what it learned</button></div>
   </div>
 </dialog>
 
+<script id="practice">
+/* ---------- speech practice (family-run), plain ES5 so older iPads can run it ---------- */
+(function(){
+  var X=null,P=null,view='home',sess=null,scr=null,ed=null,sumText='';
+  var LV=['No hint','Sentence to finish','First sound','Written word','After hearing it','Said together'];
+  var STARTERS=[
+    ['💧','Water','Tubig','I want a glass of ___','Gusto ko ng isang basong ___'],
+    ['☕','Coffee','Kape','In the morning I drink ___','Sa umaga, umiinom ako ng ___'],
+    ['🍚','Rice','Kanin','We eat ___ with every meal','Kumakain tayo ng ___ sa bawat kain'],
+    ['📖','Bible','Bibliya','I read the ___','Binabasa ko ang ___'],
+    ['🙏','Amen','Amen','At the end of a prayer we say ___','Sa dulo ng dasal, sinasabi natin ang ___'],
+    ['🏠','Home','Bahay','I want to go ___','Gusto kong umuwi sa ___'],
+    ['🛏️','Bed','Kama','I sleep in a ___','Natutulog ako sa ___'],
+    ['👓','Glasses','Salamin','I put on my ___','Isinusuot ko ang aking ___'],
+    ['📱','Phone','Cellphone','I call people on my ___','Tumatawag ako gamit ang ___'],
+    ['🍞','Bread','Tinapay','For breakfast I eat ___','Sa almusal, kumakain ako ng ___'],
+    ['👟','Shoes','Sapatos','I wear ___ on my feet','Isinusuot ko sa paa ang ___'],
+    ['🐶','Dog','Aso','The ___ barks','Tumatahol ang ___']
+  ];
+  var SCRIPTS=[
+    ['Good morning',["Good morning.","How are you?","I'm okay."],["Magandang umaga.","Kumusta ka?","Okay lang ako."]],
+    ['Greeting a visitor',["Family: Someone is here to see you.","Hello! Come in.","Family: How are you today?","I'm okay. Thank you."],["Family: May bisita ka.","Hello! Pasok ka.","Family: Kumusta ka ngayon?","Okay lang ako. Salamat."]],
+    ['Asking for coffee',["Family: What would you like?","Coffee, please.","Family: With sugar?","Yes, a little."],["Family: Ano ang gusto mo?","Kape, please.","Family: May asukal?","Oo, kaunti."]],
+    ['Asking for something',["Excuse me.","I want water, please.","Thank you."],["Pakiusap.","Gusto ko ng tubig.","Salamat."]],
+    ['Short prayer',["Thank you, Lord.","Thank you for today.","Amen."],["Salamat, Panginoon.","Salamat sa araw na ito.","Amen."]],
+    ['Family',["I love you.","See you tomorrow."],["Mahal kita.","Kita tayo bukas."]]
+  ];
+  var TELL=[
+    ["Practising every day helps your brain find the words again.","Ang pagsasanay araw-araw ay tumutulong sa utak mo na mahanap ulit ang mga salita."],
+    ["It's okay to make mistakes. Trying is what helps.","Okay lang magkamali. Ang pagsubok ang nakakatulong."],
+    ["Take your time. I'll wait.","Dahan-dahan lang. Hihintayin kita."],
+    ["We'll stop whenever you're tired.","Titigil tayo kapag pagod ka na."],
+    ["You're doing well.","Ang galing mo."],
+    ["We're doing this together.","Magkasama nating gagawin ito."]
+  ];
+
+  function $(id){return document.getElementById(id)}
+  function esc(s){return X.esc(s==null?'':s)}
+  function now(){return new Date().getTime()}
+  function pad(n){return (n<10?'0':'')+n}
+  function dkey(t){var d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  function nice(t){var d=new Date(t);return d.toLocaleDateString()}
+  function uid(){return 'w'+now().toString(36)+Math.floor(Math.random()*1000)}
+  function each(a,f){for(var i=0;i<a.length;i++)f(a[i],i)}
+  function filter(a,f){var r=[];each(a,function(x,i){if(f(x,i))r.push(x)});return r}
+  function find(a,f){for(var i=0;i<a.length;i++)if(f(a[i],i))return a[i];return null}
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+  /* ----- saved data ----- */
+  function load(){
+    var d=X.store.get('practice',null);
+    if(!d||typeof d!=='object'||!d.words){
+      d={v:1,words:[],scripts:[],log:[],talk:{},set:{lang:X.S().say==='fil'?'fil':'en',n:'10',written:'0',hintvoice:'1'}};
+      each(STARTERS,function(s,i){d.words.push({id:'s'+i,pic:s[0],en:s[1],fil:s[2],sen:s[3],senFil:s[4],on:i<10})});
+      each(SCRIPTS,function(s,i){d.scripts.push({id:'c'+i,title:s[0],en:s[1],fil:s[2]})});
+    }
+    d.set=d.set||{};if(!d.set.lang)d.set.lang='fil';if(!d.set.n)d.set.n='10';if(d.set.written==null)d.set.written='0';if(d.set.hintvoice==null)d.set.hintvoice='1';
+    d.log=d.log||[];d.scripts=d.scripts||[];d.talk=d.talk||{};
+    return d;
+  }
+  function save(){if(P.log.length>200)P.log=P.log.slice(0,200);X.store.set('practice',P)}
+  var photos={};
+  function getPhoto(id){
+    if(photos[id]!==undefined)return photos[id];
+    var v='';try{v=JSON.parse(localStorage.getItem('talkboard.pphoto.'+id)||'""')||''}catch(_e){v=''}
+    photos[id]=v;return v;
+  }
+  function setPhoto(id,url){
+    try{if(url)localStorage.setItem('talkboard.pphoto.'+id,JSON.stringify(url));else localStorage.removeItem('talkboard.pphoto.'+id);photos[id]=url||'';return true}catch(_e){return false}
+  }
+
+  /* ----- words and progress ----- */
+  function L(){return P.set.lang==='en'?'en':'fil'}
+  function wt(w){return (L()==='fil'?(w.fil||w.en):(w.en||w.fil))||''}
+  function other(w){return L()==='fil'?w.en:w.fil}
+  function sent(w){var s=L()==='fil'?w.senFil:w.sen;return s&&s.indexOf('___')>-1?s:''}
+  function hasPic(w){return !!(getPhoto(w.id)||(w.pic&&X.emojiOK(w.pic)))}
+  function picHTML(w,big){
+    var ph=getPhoto(w.id);
+    if(ph)return '<img class="'+(big?'pmphoto':'pmthumb')+'" src="'+ph+'" alt="">';
+    if(w.pic&&X.emojiOK(w.pic))return '<span class="'+(big?'pmpic':'pmemo')+'">'+esc(w.pic)+'</span>';
+    return big?'':'<span class="pmemo pmnone">·</span>';
+  }
+  function firstSound(t){var s=String(t).toLowerCase().replace(/^[^a-zñ]+/,'');var m=s.match(/^[^aeiou]*[aeiou]/);return m?m[0]:s.slice(0,1)}
+  function hist(id){var r=[];each(P.log,function(e){if(e.k==='words'&&e.w&&e.w.hasOwnProperty(id))r.push(e.w[id])});return r}
+  function status(id){
+    var h=hist(id).slice(0,3),zero=filter(h,function(x){return x===0}).length,miss=filter(h,function(x){return x<0}).length;
+    if(!h.length)return 'new';
+    if(h.length>=2&&zero>=2)return 'retire';
+    if(h.length>=3&&miss===3)return 'hard';
+    return 'practise';
+  }
+  var STNAME={'new':'Not tried yet','retire':'Ready to retire','hard':'Still hard','practise':'Getting there'};
+  function sym(l){return l===0?'●':l<0?'○':'◐'}
+  function active(){return filter(P.words,function(w){return w.on})}
+  function wById(id){return find(P.words,function(w){return w.id===id})}
+  function within(days){var lim=now()-days*86400000;return filter(P.log,function(e){return e.t>=lim})}
+  function minsOf(list){var m=0;each(list,function(e){m+=e.mins||0});return m}
+
+  function talkWords(){
+    var today=dkey(now());
+    if(P.talk.d===today&&P.talk.ids&&P.talk.ids.length)return P.talk.ids;
+    var a=active(),pick=[];
+    each(shuffle(a),function(w){var h=hist(w.id);if(pick.length<2&&h.length&&h[0]>=0&&h[0]<=3)pick.push(w.id)});
+    each(shuffle(a),function(w){if(pick.length<2&&pick.indexOf(w.id)<0&&hist(w.id).length)pick.push(w.id)});
+    P.talk={d:today,ids:pick,used:0};save();return pick;
+  }
+
+  /* ----- word session ----- */
+  function levelsFor(w){
+    var lv=[0];if(sent(w))lv.push(1);lv.push(2);
+    if(!(P.set.written==='1'||!hasPic(w)))lv.push(3);
+    lv.push(4);lv.push(5);return lv;
+  }
+  function startWords(){
+    var a=active();if(!a.length){view='words';render();return}
+    var n=Number(P.set.n)||10;
+    var easy=filter(a,function(w){return status(w.id)==='retire'});
+    var rest=shuffle(filter(a,function(w){return status(w.id)!=='retire'}));
+    var order=[];
+    if(easy.length)order.push(easy.shift());
+    each(rest,function(w){order.push(w)});each(shuffle(easy),function(w){order.push(w)});
+    order=order.slice(0,n);
+    sess={t0:now(),q:[],i:0,step:'cue',lv:0,res:{},retried:{},note:''};
+    each(order,function(w){sess.q.push(w.id)});
+    view='session';render();
+  }
+  function cur(){return sess&&sess.q[sess.i]?wById(sess.q[sess.i]):null}
+  function record(id,l){var o=sess.res[id];if(o===undefined||o<0||(l>=0&&l<o))sess.res[id]=l}
+  function said(close){
+    var w=cur();if(!w)return;var lv=levelsFor(w)[sess.lv];
+    if(close){nextHint(true);return}
+    record(w.id,lv);sess.step='praise';render();
+  }
+  function nextHint(){
+    var w=cur();if(!w)return;var lv=levelsFor(w);
+    if(sess.lv<lv.length-1){sess.lv++;render();autoHint();return}
+    record(w.id,-1);
+    if(!sess.retried[w.id]){sess.retried[w.id]=true;sess.q.push(w.id)}
+    sess.step='miss';render();
+  }
+  function autoHint(){
+    var w=cur();if(!w||P.set.hintvoice!=='1')return;var l=levelsFor(w)[sess.lv];
+    if(l===1){X.speak(sent(w).split('___')[0],L())}
+    else if(l===4){X.speak(wt(w),L())}
+  }
+  function nextWord(){sess.i++;sess.lv=0;sess.step=sess.i>=sess.q.length?'done':'cue';render()}
+  function finishWords(){
+    var ta=$('pmnote');if(ta)sess.note=ta.value;
+    var any=false;for(var k in sess.res)if(sess.res.hasOwnProperty(k))any=true;
+    if(any){P.log.unshift({t:sess.t0,k:'words',lang:L(),mins:Math.max(1,Math.round((now()-sess.t0)/60000)),w:sess.res,note:sess.note||''});save()}
+    sess=null;view='home';render();
+  }
+
+  /* ----- phrase session ----- */
+  function sLines(s){var a=L()==='fil'?(s.fil&&s.fil.length?s.fil:s.en):(s.en&&s.en.length?s.en:s.fil);return a||[]}
+  var FAM=/^\s*(family|pamilya)\s*:\s*/i;
+  function isFam(t){return FAM.test(t)}
+  function famText(t){return t.replace(FAM,'')}
+  function startScript(id){var s=find(P.scripts,function(x){return x.id===id});if(!s||!sLines(s).length)return;scr={id:id,t0:now(),i:0,ph:'listen',r:[]};view='script';render()}
+  function finishScript(){
+    if(scr&&scr.r.length){P.log.unshift({t:scr.t0,k:'script',sid:scr.id,lang:L(),mins:Math.max(1,Math.round((now()-scr.t0)/60000)),r:scr.r});save()}
+    scr=null;view='scripts';render();
+  }
+
+  /* ----- advice ----- */
+  function advice(){
+    var tips=[],a=active(),wk=within(7),words=filter(P.log,function(e){return e.k==='words'});
+    if(!words.length){tips.push('Start with a word practice session. The first few sessions show which words are easy and which are hard for him.');return tips}
+    if(wk.length<4)tips.push('Aim for at least 5 short sessions a week. Short practice most days works better than one long session now and then.');
+    var ret=filter(a,function(w){return status(w.id)==='retire'});
+    if(ret.length)tips.push(ret.length+(ret.length===1?' word is':' words are')+' ready to retire: '+map(ret,wt).join(', ')+'. Turn them off in Practice words, add new ones, and keep using the old ones in conversation.');
+    var hard=filter(a,function(w){return status(w.id)==='hard'});
+    if(hard.length)tips.push(map(hard,wt).join(', ')+(hard.length===1?' is':' are')+' still hard after 3 tries. Try a more familiar word, add a photo, or ask his speech therapist.');
+    var late=0,ok=0;each(words.slice(0,5),function(e){for(var k in e.w)if(e.w.hasOwnProperty(k)&&e.w[k]>=0){ok++;if(e.w[k]>=4)late++}});
+    if(ok>=5&&late/ok>.6)tips.push('He mostly says words after hearing them. That is still useful practice, so keep going, and mention it to his speech therapist.');
+    if(!filter(wk,function(e){return e.k==='chat'}).length)tips.push('Have at least one relaxed, supported chat with him most days, using the tips in Talking with him. This helps everyday conversation more than drills alone.');
+    if(a.length<5)tips.push('Add more practice words. About 10 works well.');
+    var m=minsOf(words.slice(0,5))/Math.min(5,words.length);if(m>25)tips.push('Sessions are running long. 10 to 15 minutes is enough; stop before he gets tired.');
+    if(!tips.length)tips.push('He is practising regularly. Keep going, and add new words as old ones become easy.');
+    return tips;
+  }
+  function map(a,f){var r=[];each(a,function(x){r.push(f(x))});return r}
+
+  function summary(){
+    var four=within(28),ws=filter(four,function(e){return e.k==='words'}),ss=filter(four,function(e){return e.k==='script'});
+    var out=['Home speech practice summary (Talk board), '+nice(now()),
+      'Practice language: '+(L()==='fil'?'Filipino':'English'),
+      'Last 4 weeks: '+ws.length+' word '+(ws.length===1?'session':'sessions')+' and '+ss.length+' phrase '+(ss.length===1?'session':'sessions')+', about '+minsOf(four)+(minsOf(four)===1?' minute':' minutes')+' in total.',
+      '','Words, last 3 tries, newest first (0 no hint, 1 sentence to finish, 2 first sound, 3 written word, 4 after hearing it, 5 said together, x not yet):'];
+    each(active(),function(w){var h=hist(w.id).slice(0,3);out.push('- '+wt(w)+(other(w)?' ('+other(w)+')':'')+': '+(h.length?map(h,function(l){return l<0?'x':String(l)}).join(', '):'not tried')+' - '+STNAME[status(w.id)])});
+    if(ss.length){out.push('','Phrase practice (2 alone, 1 only together, 0 not yet):');each(ss.slice(0,6),function(e){var s=find(P.scripts,function(x){return x.id===e.sid});out.push('- '+nice(e.t)+', '+(s?s.title:'phrases')+': '+filter(e.r,function(x){return x>=0}).join(', '))})}
+    var ch=filter(four,function(e){return e.k==='chat'});if(ch.length)out.push('','Supported conversation chats logged in the last 4 weeks: '+ch.length+'.');
+    var rc=X.store.get('readcheck',[]);if(rc.length){var r=rc[0];out.push('','Latest reading check '+r.d+': words '+r.w.got+' of '+r.w.of+', questions '+r.q.got+' of '+r.q.of+', instructions '+r.i.got+' of '+r.i.of+'.')}
+    var notes=filter(P.log,function(e){return e.note}).slice(0,5);
+    if(notes.length){out.push('','Family notes:');each(notes,function(e){out.push('- '+nice(e.t)+': '+e.note)})}
+    return out.join('\n');
+  }
+
+  /* ----- screens ----- */
+  function btn(a,label,cls,v){return '<button class="rcbig'+(cls?' '+cls:'')+'" data-a="'+a+'"'+(v!=null?' data-v="'+esc(v)+'"':'')+'>'+label+'</button>'}
+  function sbtn(a,label,v){return '<button class="small" data-a="'+a+'"'+(v!=null?' data-v="'+esc(v)+'"':'')+'>'+label+'</button>'}
+  function sel(k,label,opts){var h='<label class="pmsel">'+label+' <select data-pset="'+k+'">';each(opts,function(o){h+='<option value="'+o[0]+'"'+(String(P.set[k])===o[0]?' selected':'')+'>'+o[1]+'</option>'});return h+'</select></label>'}
+
+  function home(){
+    var today=filter(P.log,function(e){return dkey(e.t)===dkey(now())}),wk=within(7),tw=talkWords(),a=active();
+    var h='<h2>Speech practice</h2><p class="rcsmall">Short daily practice for him, run by family. If this is your first time, read the family guide first.</p>';
+    var chats=filter(wk,function(e){return e.k==='chat'}).length;
+    h+='<p class="pmstat">Today: '+today.length+(today.length===1?' session':' sessions')+', '+minsOf(today)+' min. This week: '+wk.length+(wk.length===1?' session':' sessions')+(chats?', including '+chats+' supported '+(chats===1?'chat':'chats'):'')+'.</p>';
+    if(tw.length)h+='<div class="pmbox"><b>Use these words in conversation today:</b> '+esc(map(tw,function(id){var w=wById(id);return w?wt(w):''}).join(', '))+'<br><span class="rcsmall">Give him chances to say them, for example offer the thing and wait for him to ask.</span><div class="rcrow">'+sbtn('pmused','He used one')+'<span class="rcsmall"> Used today: '+(P.talk.used||0)+'</span></div></div>';
+    h+='<div class="rcrow">'+btn('pmstart','Start word practice','go')+btn('pmscripts','Phrase practice')+btn('pmtalk','Talking with him')+'</div>';
+    h+='<div class="rcrow">'+btn('pmguide','Family guide')+btn('pmprog','Progress and advice')+btn('pmwords','Practice words ('+a.length+')')+'</div>';
+    h+='<div class="pmset">'+sel('lang','Practice in',[['fil','Filipino'],['en','English']])+sel('n','Words per session',[['5','5'],['8','8'],['10','10'],['15','15']])+sel('written','Show the written word',[['0','Only as a hint'],['1','From the start']])+sel('hintvoice','Board says hints aloud',[['1','Yes'],['0','No']])+'</div>';
+    h+='<p class="rcsmall">This is home practice to use alongside his speech therapist and doctor, not a replacement for them. See the guide for when to get help.</p>';
+    h+='<div class="rcrow">'+btn('pmclose','Back to the board')+'</div>';
+    return h;
+  }
+
+  function session(){
+    var w=cur();if(sess.step==='done'||!w)return sessDone();
+    var n=sess.i+1,tot=sess.q.length,lv=levelsFor(w),l=lv[sess.lv],word=wt(w);
+    var showWord=P.set.written==='1'||!hasPic(w)||l>=3;
+    var h='<p class="rcpart">Word '+n+' of '+tot+'</p>';
+    h+='<div class="pmcard">'+picHTML(w,true)+(showWord?'<div class="rcword">'+esc(word)+'</div>':'')+'</div>';
+    if(sess.step==='praise'){
+      h+='<p class="pmhint">Well done! · Ang galing!</p><p class="rcsmall">Praise him, then ask him to say it 2 more times. Saying it again helps the word stick.</p>';
+      h+='<div class="rcrow">'+btn('pmsay','Say the word','',word)+btn('pmnext','Next word','go')+'</div>';
+    }else if(sess.step==='miss'){
+      h+='<p class="pmhint">That\'s okay · Okay lang</p><p class="rcsmall">Say the word for him once, calmly, and move on. '+(sess.q.lastIndexOf(w.id)>sess.i?'It will come back once at the end.':'')+'</p>';
+      h+='<div class="rcrow">'+btn('pmsay','Say the word','',word)+btn('pmnext','Next word','go')+'</div>';
+    }else{
+      var tip='';
+      if(l===0)tip='Point to the picture and ask: "What is this?" · "Ano ito?" Wait at least 10 seconds before giving a hint.';
+      else if(l===1)tip='Read this sentence to him and stop at the gap, so he can finish it:<div class="pmhint">'+esc(sent(w).replace('___','…'))+'</div>';
+      else if(l===2)tip='Say just the first sound of the word, then wait:<div class="pmhint">"'+esc(firstSound(word))+'…"</div>';
+      else if(l===3)tip='Show him the written word above and let him try to read it aloud.';
+      else if(l===4)tip='Say the word clearly, or tap Say the word, then ask him to say it after you.';
+      else tip='Say it together, slowly, 2 or 3 times, while he watches your mouth.';
+      h+='<p class="rcpart">Hint '+sess.lv+' of '+(lv.length-1)+': '+LV[l]+'</p><div class="rcsmall pmtip">'+tip+'</div>';
+      h+='<div class="rcrow">'+btn('pmsaid','He said it','pmok')+btn('pmhint',sess.lv<lv.length-1?'Almost, or not yet: next hint':'Not yet: move on')+'</div>';
+      h+='<div class="rcrow">'+sbtn('pmsay','Say the word',word)+(l===1?sbtn('pmsay','Read the sentence',sent(w).split('___')[0]):'')+'</div>';
+    }
+    h+='<div class="rcrow pmfoot">'+sbtn('pmstop','Stop for today')+'</div>';
+    return h;
+  }
+  function sessDone(){
+    var ids=[];for(var k in sess.res)if(sess.res.hasOwnProperty(k))ids.push(k);
+    var no=filter(ids,function(id){return sess.res[id]===0}),hi=filter(ids,function(id){return sess.res[id]>0}),ny=filter(ids,function(id){return sess.res[id]<0});
+    function names(a){return esc(map(a,function(id){var w=wById(id);return w?wt(w):''}).join(', '))}
+    var h='<h2>Session finished</h2>';
+    if(!ids.length)h+='<p class="rcsmall">No words were tried, so nothing will be saved.</p>';
+    else{
+      h+='<ul class="rcres"><li>Said with no hint: '+no.length+(no.length?' ('+names(no)+')':'')+'</li><li>Said with a hint: '+hi.length+(hi.length?' ('+names(hi)+')':'')+'</li><li>Not yet: '+ny.length+(ny.length?' ('+names(ny)+')':'')+'</li></ul>';
+      h+='<p class="rcsum">'+(no.length>=ids.length/2?'A good session. Thank him for his effort.':hi.length?'He needed hints today, which is normal while words are new. Hints are part of the practice.':'A hard day. That happens, often when he is tired. Keep the next session short and start with an easy word.')+'</p>';
+      h+='<label class="pmform">Anything to note for next time (mood, tiredness, what helped)<textarea id="pmnote" rows="3"></textarea></label>';
+    }
+    h+='<div class="rcrow">'+btn('pmfinish',ids.length?'Save and finish':'Finish','go')+'</div>';
+    return h;
+  }
+
+  function scriptsView(){
+    var h='<h2>Phrase practice</h2><p class="rcsmall">Short, real exchanges he will use every day, practised line by line: first saying them along with you, then on his own. Lines that start with "Family:" are your part, so he practises answering as in a real conversation.</p><p class="rcsmall"><b>Why:</b> said many times, a script can start to come out more automatically, which is why scripts carry over into daily life better than single words. <b>What to expect:</b> it usually takes many repetitions over weeks. Start with one or two scripts, practise them most days, and add a new one when he says most of his lines on his own. Then use the script for real, for example at coffee time.</p><p class="rcsmall">If a line is hard, try singing it slowly on two notes and tapping his left hand once for each syllable. Singing familiar hymns together is good practice too.</p><ul class="pmlist">';
+    each(P.scripts,function(s){h+='<li class="pmrow"><span class="pmname"><b>'+esc(s.title)+'</b><br><span class="rcsmall">'+esc(sLines(s).join(' / '))+'</span></span>'+sbtn('pmsgo','Practise',s.id)+sbtn('pmsedit','Edit',s.id)+'</li>'});
+    h+='</ul><div class="rcrow">'+btn('pmsedit','Add phrases','','new')+btn('pmhome','Back')+'</div>';
+    return h;
+  }
+  function scriptRun(){
+    var s=find(P.scripts,function(x){return x.id===scr.id}),lines=sLines(s);
+    if(scr.i>=lines.length){
+      var h='<h2>'+esc(s.title)+': finished</h2><ul class="rcres">';
+      each(lines,function(t,i){if(scr.r[i]>=0)h+='<li>'+esc(t)+': '+['Not yet','Only together','On his own'][scr.r[i]]+'</li>'});
+      return h+'</ul><p class="rcsmall">If he managed most lines, try saying the whole set together once more, in a row.</p><div class="rcrow">'+btn('pmsfinish','Save and finish','go')+'</div>';
+    }
+    var t=lines[scr.i],h2='<p class="rcpart">'+esc(s.title)+' · line '+(scr.i+1)+' of '+lines.length+'</p>';
+    if(isFam(t)){
+      h2+='<p class="rcpart">Family says</p><div class="pmhint">'+esc(famText(t))+'</div><p class="rcsmall">Say this to him as you would in real life, or tap Say it. His answer is the next line.</p><div class="rcrow">'+btn('pmsay','Say it','',famText(t))+btn('pmsr','Next: his answer','go','-1')+'</div>';
+      return h2+'<div class="rcrow pmfoot">'+sbtn('pmsfinish','Stop for today')+'</div>';
+    }
+    h2+='<div class="rcq">'+esc(t)+'</div>';
+    if(scr.ph==='listen'){
+      h2+='<p class="rcsmall">Say the line slowly (or tap Say it), then say it together with him 2 or 3 times.</p><div class="rcrow">'+btn('pmsay','Say it','',t)+btn('pmalone','Now he tries alone','go')+'</div>';
+    }else{
+      h2+='<p class="rcsmall">Now ask him to say it on his own. Then tap how it went.</p><div class="rcrow">'+btn('pmsr','On his own','pmok','2')+btn('pmsr','Only together','','1')+btn('pmsr','Not yet','','0')+'</div>';
+    }
+    return h2+'<div class="rcrow pmfoot">'+sbtn('pmsfinish','Stop for today')+'</div>';
+  }
+  function scriptEdit(){
+    var s=ed.id==='new'?{title:'',en:[],fil:[]}:find(P.scripts,function(x){return x.id===ed.id});
+    var h='<h2>'+(ed.id==='new'?'Add phrases':'Edit phrases')+'</h2><div class="pmform"><label>Name<input type="text" id="ps-title" value="'+esc(s.title)+'" placeholder="For example: Asking for coffee"></label>';
+    h+='<label>Lines in Filipino, one per line<textarea id="ps-fil" rows="4">'+esc((s.fil||[]).join('\n'))+'</textarea></label>';
+    h+='<label>Lines in English, one per line<textarea id="ps-en" rows="4">'+esc((s.en||[]).join('\n'))+'</textarea></label>';
+    h+='<p class="rcsmall">Keep his lines short: 2 to 5 words each, 2 to 6 lines in all. Start a line with "Family:" (or "Pamilya:") for what you say, so he practises answering. Use words he really says, in the language he uses at home.</p></div><div class="rcrow">'+btn('pmssave','Save','go')+btn('pmscripts','Cancel')+(ed.id!=='new'?btn('pmsdel','Remove'):'')+'</div>';
+    return h;
+  }
+
+  function wordsView(){
+    var a=active();
+    var h='<h2>Practice words</h2><p class="rcsmall">Choose words he needs and cares about: family names (add a photo), food and drink, faith words, things at home. About 10 short, everyday words is a good start. When a word is ready to retire, turn it off and add a new one.</p>';
+    h+='<p class="pmstat">'+a.length+' of '+P.words.length+' words are in practice. Each session uses up to '+P.set.n+'.</p><ul class="pmlist">';
+    each(P.words,function(w){
+      h+='<li class="pmrow">'+picHTML(w,false)+'<span class="pmname"><b>'+esc(w.fil||'')+'</b>'+(w.en?' · '+esc(w.en):'')+'<br><span class="rcsmall">'+STNAME[status(w.id)]+'</span></span>'+
+        '<button class="small'+(w.on?' pmon':'')+'" data-a="pmtoggle" data-v="'+esc(w.id)+'" aria-pressed="'+(w.on?'true':'false')+'">'+(w.on?'In practice':'Off')+'</button>'+sbtn('pmedit','Edit',w.id)+'</li>'});
+    h+='</ul><div class="rcrow">'+btn('pmedit','Add a word','go','new')+btn('pmboardpick','Add from the board\'s pictures')+btn('pmhome','Back')+'</div>';
+    return h;
+  }
+  function boardPick(){
+    var h='<h2>Add from the board\'s pictures</h2><p class="rcsmall">Tap a picture to add it as a practice word. You can add a sentence to finish afterwards with Edit.</p><div class="rcrow">';
+    each(X.words,function(b){
+      if(b.go)return;var have=find(P.words,function(w){return w.from===b.id});
+      h+='<button class="pmpick'+(have?' pmon':'')+'" data-a="pmaddboard" data-v="'+esc(b.id)+'">'+(X.emojiOK(b.p)?'<span class="pmemo">'+b.p+'</span>':'')+'<b>'+esc(b.fil)+'</b><i>'+esc(b.en)+'</i></button>'});
+    return h+'</div><div class="rcrow">'+btn('pmwords','Done','go')+'</div>';
+  }
+  function editView(){
+    var w=ed.id==='new'?{}:wById(ed.id)||{};
+    var v=ed.v||{fil:w.fil||'',en:w.en||'',senFil:w.senFil||'',sen:w.sen||'',pic:w.pic||''};
+    var ph=ed.photo!=null?ed.photo:(ed.id!=='new'?getPhoto(ed.id):'');
+    var h='<h2>'+(ed.id==='new'?'Add a word':'Edit word')+'</h2><div class="pmform">';
+    h+='<label>Word in Filipino<input type="text" id="pf-fil" value="'+esc(v.fil)+'" placeholder="For example: Kape, or a name like Ate Joy"></label>';
+    h+='<label>Word in English<input type="text" id="pf-en" value="'+esc(v.en)+'" placeholder="For example: Coffee"></label>';
+    h+='<label>Sentence to finish, in Filipino (optional). Write ___ where the word goes<input type="text" id="pf-senfil" value="'+esc(v.senFil)+'" placeholder="Sa umaga, umiinom ako ng ___"></label>';
+    h+='<label>Sentence to finish, in English (optional)<input type="text" id="pf-sen" value="'+esc(v.sen)+'" placeholder="In the morning I drink ___"></label>';
+    h+='<label>Picture: type or paste one emoji (optional)<input type="text" id="pf-pic" value="'+esc(v.pic)+'" placeholder="☕"></label>';
+    h+='<label>Or a photo, best for people and his own things<input type="file" id="pf-photo" accept="image/*"></label>';
+    if(ph)h+='<div class="rcrow"><img class="pmthumb" src="'+ph+'" alt="">'+sbtn('pmrot','Turn photo')+sbtn('pmnophoto','Remove photo')+'</div>';
+    h+='<p class="rcsmall" id="pf-msg">'+(ed.msg||'Add a picture or photo, so he can name it without reading. Filipino words should be checked by family.')+'</p></div>';
+    h+='<div class="rcrow">'+btn('pmwsave','Save word','go')+btn('pmwords','Cancel')+(ed.id!=='new'?btn('pmwdel','Remove word'):'')+'</div>';
+    return h;
+  }
+  function readForm(){
+    var g=function(id){var e=$(id);return e?e.value.replace(/^\s+|\s+$/g,''):''};
+    if($('pf-fil'))ed.v={fil:g('pf-fil'),en:g('pf-en'),senFil:g('pf-senfil'),sen:g('pf-sen'),pic:g('pf-pic')};
+  }
+
+  function progress(){
+    var a=active(),wk=within(7),four=within(28);
+    var h='<h2>Progress and advice</h2><p class="pmstat">This week: '+wk.length+' sessions, '+minsOf(wk)+' min. Last 4 weeks: '+four.length+' sessions, '+minsOf(four)+' min.</p>';
+    h+='<p class="rcpart">What to work on</p><ul class="rcres">';each(advice(),function(t){h+='<li>'+esc(t)+'</li>'});h+='</ul>';
+    h+='<p class="rcpart">Words · last 3 tries, newest first: ● no hint, ◐ with a hint, ○ not yet</p><ul class="pmlist">';
+    each(a,function(w){var hs=hist(w.id).slice(0,3);h+='<li class="pmrow">'+picHTML(w,false)+'<span class="pmname"><b>'+esc(wt(w))+'</b> <span class="pmsym">'+(hs.length?map(hs,sym).join(' '):'')+'</span><br><span class="rcsmall">'+STNAME[status(w.id)]+'</span></span></li>'});
+    h+='</ul><p class="rcsmall">A word is ready to retire when he says it with no hint in 2 of his last 3 tries. Words he practises usually improve before untrained words or conversation do.</p>';
+    h+='<div class="rcrow">'+btn('pmsum','Summary for his speech therapist')+btn('pmhome','Back','go')+'</div>';
+    if(sumText)h+='<label class="pmform">Copy this and send it, or show it on the screen<textarea id="pmsumtxt" rows="14" readonly>'+esc(sumText)+'</textarea></label><div class="rcrow">'+sbtn('pmcopy','Copy')+'<span class="rcsmall" id="pmcopied"></span></div>';
+    return h;
+  }
+
+  function guide(){
+    var h='<div class="pmguide"><h2>Family guide to speech practice</h2>';
+    h+='<h3>Why practise every day</h3><p>After a stroke, the brain can build new paths to words, and repetition helps that happen. A speech therapist can only see him now and then, so short daily practice at home adds the repetition the brain needs. In a large UK study, people who practised their own chosen words at home for six months said those words better, and still did a year later.</p>';
+    h+='<h3>How to run a session</h3><ol><li>Pick a time when he is rested, not straight after a meal, a bath or a tiring visit.</li><li>Use a quiet room: TV and radio off, glasses on, sitting where he can see you and the screen.</li><li>Keep it to 10 to 15 minutes, once or twice a day, at least 5 days a week.</li><li>For each word, ask "What is this?" and wait at least 10 seconds. Don\'t finish the word for him too soon.</li><li>If he is stuck, give the next hint on the screen. The hints go from least help to most help.</li><li>When he says it, praise him and have him say it 2 more times.</li><li>Finish on a success, and stop early if he is tired, frustrated or upset.</li></ol>';
+    h+='<h3>The hints, from least to most help</h3><ol><li>A sentence to finish: "In the morning I drink…"</li><li>The first sound: "ka…"</li><li>The written word, if reading helps him</li><li>Hearing the whole word and saying it after you</li><li>Saying it together, slowly, while he watches your mouth</li></ol><p>Needing hints is normal and still counts as practice. Over the weeks, aim for him to need fewer hints for the same word.</p>';
+    h+='<h3>Choosing words</h3><p>Pick words he needs and cares about: family names with photos, food and drink, faith words, things at home. Start with about 10. When a word is "ready to retire", turn it off in Practice words, add a new one, and keep using the old word in daily talk.</p>';
+    h+='<h3>Use the words in real life</h3><p>Practising words on a screen doesn\'t carry over into conversation by itself. Each day the practice screen shows two words to use in conversation. Make chances for him to say them: offer the coffee and wait for him to ask, or ask him who is calling.</p>';
+    h+='<h3>Talking with him every day</h3><p>Drills alone don\'t make everyday conversation better. How the family talks with him does. Read Talking with him for simple ways to help him understand and answer, and have a short supported chat with him most days.</p>';
+    h+='<h3>Phrases and singing</h3><p>Phrase practice moves him from single words toward sentences he uses every day, such as a greeting or a short prayer. Singing familiar lines can help when speaking is hard, so slow singing together and tapping his left hand to the beat is worth trying.</p>';
+    h+='<h3>What to expect</h3><ul><li>Progress is usually slow and uneven. Expect weeks, not days, for a word to stick.</li><li>Practised words usually improve first. Untrained words and conversation take longer and need real-life use.</li><li>Good and bad days are normal. Tiredness, poor sleep, illness and worry can make his speech worse for a while.</li><li>Improvement can continue for months and even years after a stroke, but how much differs from person to person, and nobody can promise a result.</li><li>Understanding, reading and speaking can each be affected differently. The reading check in Settings helps you see how he reads.</li></ul>';
+    h+='<h3>Explaining it to him</h3><p>Tell him why you are doing this, in your own words, or tap Say it.</p><ul class="pmlist">';
+    each(TELL,function(t,i){h+='<li class="pmrow"><span class="pmname">'+esc(t[1])+'<br><span class="rcsmall">'+esc(t[0])+'</span></span>'+sbtn('pmtell','Say it',String(i))+'</li>'});
+    h+='</ul><h3>Working with his speech therapist</h3><p>When you can, show his therapist the summary from Progress and advice, in person or by video, every few weeks. Ask them to check the word list and the hints. If a word doesn\'t improve after about 4 weeks of practice, the approach may need to change: a therapist can check for speech apraxia (trouble planning mouth movements), which needs different practice.</p>';
+    h+='<div class="pmwarn"><p><b>Get help now:</b> call 911 or go to the nearest emergency room if his speech suddenly gets worse, his face droops, an arm or leg suddenly gets weaker, or he has sudden confusion, trouble seeing or a very bad headache. These can be signs of another stroke.</p>';
+    h+='<p><b>Tell his doctor soon if</b> he coughs or chokes when eating or drinking, or his voice sounds wet after swallowing (ask about a swallowing check); if he seems low, cries a lot or loses interest (depression is common after a stroke and can be treated); or if practice causes pain or leaves him very tired.</p></div>';
+    h+='<p class="rcsmall">This is home practice, not a medical treatment and not a replacement for his speech therapist or doctor. The Filipino wording should be checked by family.</p>';
+    return h+'<div class="rcrow">'+btn('pmhome','Back','go')+'</div></div>';
+  }
+
+  function talk(){
+    var h='<div class="pmguide"><h2>Talking with him</h2><p>He understands more than he can say. How the people around him talk makes a big difference to how much he can share. These tips come from a method called Supported Conversation for Adults with Aphasia, and studies of training family and friends as conversation partners show these skills can be learned and help conversations go better.</p>';
+    h+='<h3>Before you start</h3><ul><li>Get his attention and face him, at eye level.</li><li>Turn off the TV or radio and keep it to one person talking at a time.</li><li>Keep paper and a thick marker nearby, and the board.</li></ul>';
+    h+='<h3>Help him understand</h3><ul><li>Talk in a normal adult way, a little slower, in short sentences with one idea at a time. Don\'t talk down to him or shout.</li><li>Write the key word in big letters as you say it, and point to it: <b>KAPE</b>, <b>DOCTOR</b>, <b>BUKAS</b>.</li><li>Use gestures, pictures and real objects along with your words.</li></ul>';
+    h+='<h3>Help him answer</h3><ul><li>Ask yes or no questions: "Do you want coffee?" · "Gusto mo ba ng kape?"</li><li>Offer choices, said and written: "Coffee or water?" Write both and let him point.</li><li>Give him time: wait at least 10 seconds before helping. Don\'t finish his sentences unless he shows he wants you to.</li><li>Accept any way of getting the message across: pointing, gestures, the board, drawing, writing, facial expressions.</li><li>If he gets stuck, ask about the topic first ("Is it about family?"), then narrow it down.</li></ul>';
+    h+='<h3>Check you understood</h3><ul><li>Say back what you think he meant: "You want to call Ate Joy. Is that right?"</li><li>If you didn\'t understand, say so kindly and try another way, or agree to come back to it later. Don\'t pretend you understood.</li></ul>';
+    h+='<h3>Keep him part of things</h3><ul><li>Talk with him, not about him, when he is in the room.</li><li>Include him in family decisions and news, using yes or no questions and choices.</li><li>Celebrate any message that gets across, whatever way he used.</li></ul>';
+    h+='<h3>A daily chat</h3><p>Once a day, spend 5 to 10 unhurried minutes chatting with him about something he cares about: family photos, church, the news or a favorite song, using these tips. Tap below when you have had one, so you can see it in Progress.</p>';
+    h+='<div class="rcrow">'+btn('pmchat','We had a chat today','go','10')+'</div>';
+    h+='<h3>What to expect</h3><ul><li>The aim is getting the message across, not perfect words. When messages get through, his confidence grows and he usually tries to speak more.</li><li>Frustration is normal, for him and for you. Take a break and come back to it.</li><li>Conversation improves slowly, over months, and some days are harder than others.</li><li>A speech therapist can train the family in these skills in a session or two. It is worth asking for.</li></ul>';
+    h+='<h3>Explaining it to him</h3><ul class="pmlist">';
+    each([["Take your time. I'm listening.","Dahan-dahan lang. Nakikinig ako."],["Show me, or point to it.","Ipakita mo, o ituro mo."],["Let me check I understood you.","Sisiguraduhin ko kung naintindihan kita."],["It's okay. We'll try again later.","Okay lang. Subukan natin ulit mamaya."]],function(t){
+      h+='<li class="pmrow"><span class="pmname">'+esc(t[1])+'<br><span class="rcsmall">'+esc(t[0])+'</span></span>'+sbtn('pmsayl',L()==='fil'?'Say it':'Say it',L()==='fil'?t[1]:t[0])+'</li>'});
+    h+='</ul><p class="rcsmall">The Filipino wording should be checked by family.</p>';
+    return h+'<div class="rcrow">'+btn('pmhome','Back','go')+'</div></div>';
+  }
+
+  function render(){
+    var b=$('rcbody');if(!b)return;var h;
+    if(view==='session'&&sess)h=session();
+    else if(view==='scripts')h=scriptsView();
+    else if(view==='script'&&scr)h=scriptRun();
+    else if(view==='sedit'&&ed)h=scriptEdit();
+    else if(view==='words')h=wordsView();
+    else if(view==='board')h=boardPick();
+    else if(view==='edit'&&ed)h=editView();
+    else if(view==='prog')h=progress();
+    else if(view==='guide')h=guide();
+    else if(view==='talk')h=talk();
+    else{view='home';h=home()}
+    b.innerHTML='<div class="pm">'+h+'</div>';
+    var rc=$('rc');if(rc)rc.scrollTop=0;
+  }
+
+  /* ----- photos ----- */
+  function shrink(src,turn,done){
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var m=320,w=img.width,h=img.height,s=Math.min(1,m/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);
+        var c=document.createElement('canvas');c.width=turn?h:w;c.height=turn?w:h;var x=c.getContext('2d');
+        if(turn){x.translate(h,0);x.rotate(Math.PI/2)}
+        x.drawImage(img,0,0,w,h);done(c.toDataURL('image/jpeg',.75));
+      }catch(_e){done('')}
+    };
+    img.onerror=function(){done('')};img.src=src;
+  }
+  function onFile(input){
+    var f=input.files&&input.files[0];if(!f||!window.FileReader)return;
+    readForm();var r=new FileReader();
+    r.onload=function(){shrink(r.result,false,function(u){if(!u){ed.msg='That photo could not be used. Try another one.'}else{ed.photo=u;ed.msg='Photo added. If it shows sideways, tap Turn photo.'}render()})};
+    r.readAsDataURL(f);
+  }
+
+  /* ----- actions from the board's tap handler ----- */
+  function act(a,v){
+    switch(a){
+      case 'pmopen':view='home';sess=null;scr=null;ed=null;sumText='';X.open();render();break;
+      case 'pmclose':sess=null;scr=null;X.close();break;
+      case 'pmhome':ed=null;sumText='';view='home';render();break;
+      case 'pmguide':view='guide';render();break;
+      case 'pmprog':sumText='';view='prog';render();break;
+      case 'pmwords':ed=null;view='words';render();break;
+      case 'pmscripts':ed=null;view='scripts';render();break;
+      case 'pmstart':startWords();break;
+      case 'pmsaid':said(false);break;
+      case 'pmhint':nextHint();break;
+      case 'pmnext':nextWord();break;
+      case 'pmstop':if(sess){sess.step='done';render()}break;
+      case 'pmfinish':finishWords();break;
+      case 'pmsay':case 'pmsayl':if(v)X.speak(v,L());break;
+      case 'pmtell':{var t=TELL[Number(v)];if(t)X.speak(L()==='fil'?t[1]:t[0],L());break}
+      case 'pmused':P.talk.used=(P.talk.used||0)+1;save();render();break;
+      case 'pmtoggle':{var w=wById(v);if(w){w.on=!w.on;save();render()}break}
+      case 'pmedit':ed={id:v,photo:null};view='edit';render();break;
+      case 'pmboardpick':view='board';render();break;
+      case 'pmaddboard':{var b=find(X.words,function(x){return x.id===v});if(!b||find(P.words,function(w){return w.from===b.id}))break;
+        P.words.push({id:uid(),from:b.id,pic:b.p,en:b.en,fil:b.fil,sen:'',senFil:'',on:true});save();render();break}
+      case 'pmrot':{readForm();var src=ed.photo!=null?ed.photo:getPhoto(ed.id);if(src)shrink(src,true,function(u){if(u)ed.photo=u;render()});break}
+      case 'pmnophoto':readForm();ed.photo='';render();break;
+      case 'pmwsave':{
+        readForm();var f=ed.v;if(!f.fil&&!f.en){ed.msg='Type the word in Filipino or English first.';render();break}
+        var w2=ed.id==='new'?null:wById(ed.id);
+        if(!w2){w2={id:uid(),on:true};P.words.push(w2)}
+        w2.fil=f.fil;w2.en=f.en;w2.senFil=f.senFil;w2.sen=f.sen;w2.pic=f.pic;
+        if(ed.photo!=null&&!setPhoto(w2.id,ed.photo)){save();ed={id:w2.id,photo:ed.photo,v:f,msg:'The word was saved, but there is no room left on this device for the photo. Remove some photos and try again.'};render();break}
+        save();ed=null;view='words';render();break}
+      case 'pmwdel':{var i=-1;each(P.words,function(w,j){if(w.id===ed.id)i=j});if(i>-1){setPhoto(ed.id,'');P.words.splice(i,1);save()}ed=null;view='words';render();break}
+      case 'pmsgo':startScript(v);break;
+      case 'pmalone':if(scr){scr.ph='alone';render()}break;
+      case 'pmsr':if(!scr)break;scr.r.push(Number(v));scr.i++;scr.ph='listen';render();break;
+      case 'pmtalk':view='talk';render();break;
+      case 'pmchat':P.log.unshift({t:now(),k:'chat',mins:Number(v)||10});save();view='home';render();break;
+      case 'pmsfinish':finishScript();break;
+      case 'pmsedit':ed={id:v};view='sedit';render();break;
+      case 'pmssave':{
+        var lines=function(id){var r=[];each(($(id).value||'').split(/\n/),function(x){x=x.replace(/^\s+|\s+$/g,'');if(x)r.push(x)});return r};
+        var title=$('ps-title').value.replace(/^\s+|\s+$/g,''),fil=lines('ps-fil'),en=lines('ps-en');
+        if(!fil.length&&!en.length)break;
+        var s=ed.id==='new'?null:find(P.scripts,function(x){return x.id===ed.id});
+        if(!s){s={id:uid()};P.scripts.push(s)}
+        s.title=title||'Phrases';s.fil=fil;s.en=en;save();ed=null;view='scripts';render();break}
+      case 'pmsdel':{var k=-1;each(P.scripts,function(s,j){if(s.id===ed.id)k=j});if(k>-1){P.scripts.splice(k,1);save()}ed=null;view='scripts';render();break}
+      case 'pmsum':sumText=summary();render();break;
+      case 'pmcopy':{var ta=$('pmsumtxt');if(!ta)break;var ok=false;try{ta.removeAttribute('readonly');ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);ok=document.execCommand('copy');ta.setAttribute('readonly','')}catch(_e){}
+        $('pmcopied').textContent=ok?' Copied.':' Select the text and copy it.';break}
+    }
+  }
+
+  window.TBP={fire:function(a,v,b){
+    X=window.TBX;if(!X)return;
+    if(!P)P=load();
+    try{act(a,v)}catch(e){try{window.__tbErr&&window.__tbErr('practice: '+(e&&e.message?e.message:e))}catch(_e){}}
+  }};
+  document.addEventListener('change',function(e){
+    var t=e.target;if(!t||!X||!P)return;
+    try{
+      if(t.getAttribute&&t.getAttribute('data-pset')){P.set[t.getAttribute('data-pset')]=t.value;P.talk={};save();render()}
+      else if(t.id==='pf-photo')onFile(t);
+    }catch(err){try{window.__tbErr&&window.__tbErr('practice: '+(err&&err.message?err.message:err))}catch(_e){}}
+  },false);
+})();
+</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -790,6 +1312,7 @@ function fire(b){
     case 'rcskip':{const it=rcItem();if(it)rcAnswer({k:it.k,skip:true});break}
     case 'rcclose':$('rc').hidden=true;rc=null;break;
     case 'testvoice':speak('Hello. I would like some water, please. Gusto ko ng tubig.','en');break;
+    default:if(a&&a.indexOf('pm')===0&&window.TBP)window.TBP.fire(a,v,b);
   }
 }
 
@@ -889,6 +1412,7 @@ if(window.claude&&window.claude.use){
     x.onState(({state})=>{listening=state==='listening';$('mic').textContent=listening?'Stop':'Mic'});
   }).catch(()=>{});
 }else{sampleChecked=true;showClaudeState()}
+window.TBX={speak:function(t,l){speak(t,l)},store:store,esc:esc,emojiOK:function(e){return emojiOK(e)},S:function(){return S},words:WORDS,open:function(){try{$('dlg').close()}catch(_e){$('dlg').removeAttribute('open')}rc=null;$('rc').hidden=false;$('rc').scrollTop=0},close:function(){$('rc').hidden=true}};
 }
 </script>
 </body>
