@@ -198,7 +198,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       var b=document.getElementById('err');
       if(!b){b=document.createElement('button');b.id='err';b.type='button';b.onclick=function(){b.style.display='none'};(document.body||document.documentElement).appendChild(b)}
       b.style.display='block';
-      b.textContent='Something went wrong on this iPad (version 2026-12-26a): '+seen.join(' | ')+'. Tap to hide.';
+      b.textContent='Something went wrong on this iPad (version 2026-12-26b): '+seen.join(' | ')+'. Tap to hide.';
     }catch(e){}
   }
   window.__tbErr=show;
@@ -207,7 +207,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </script>
 </head>
 <body>
-<div id="boot">Loading the board…<br><small>If this message stays, the board could not start on this iPad (version 2026-12-26a).</small></div>
+<div id="boot">Loading the board…<br><small>If this message stays, the board could not start on this iPad (version 2026-12-26b).</small></div>
 <nav id="rail" aria-label="Board controls">
   <div class="grp" id="tabs">
     <button class="tab" data-a="tab" data-v="words" aria-pressed="true"><span class="emo" aria-hidden="true">🖼️</span>Words</button>
@@ -301,7 +301,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <textarea id="s-about" placeholder="For example: speaks Tagalog at home, likes coffee in the morning, names of family members, favorite TV show"></textarea>
       <span>Claude makes the suggestions from the letters he taps, your question, his recent messages and these notes. Settings and recent messages stay in this browser.</span></label>
     <p id="claudestate"></p>
-    <p>Version 2026-12-26a</p>
+    <p>Version 2026-12-26b</p>
     <div class="row"><button class="small" data-a="clearrecent">Forget recent messages and what it learned</button></div>
   </div>
 </dialog>
@@ -521,7 +521,7 @@ function voiceInfo(){
   const low=v&&quality(v)<2;
   el.textContent=(v?`Speaking with ${v.name}. `:'')
    +(S.voicekind==='man'&&v&&!isMan(v)&&!S.voice?"No natural man's voice found on this iPad. ":'')
-   +(low||(S.voicekind==='man'&&v&&!isMan(v))?"For a more natural voice, download one on the iPad in Settings > Accessibility > Spoken Content > Voices > English, such as Aaron or Arthur (Enhanced), then reopen this page. ":'')
+   +(low||(S.voicekind==='man'&&v&&!isMan(v))?"Safari only lets web pages use the iPad's basic voices. On the claude.ai page, the Claude voice sounds more natural. ":'')
    +(f?`Filipino voice found: ${f.name}.`:'No Filipino voice on this device, so Filipino words are read by the English voice.');
 }
 function speaking(on){$('speak').classList.toggle('on',!!on)}
